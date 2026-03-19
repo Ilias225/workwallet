@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width, viewport-fit=cover">
+    <title>WorkWallet Pro v6</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <meta name="theme-color" content="#1e40af">
+    
+    <style>
+        /* --- V4.10 IMMERSIVE THEME SYSTEM --- */
+        
+        /* 1. DARK MODE (Revolut "Spotlight" Style) - DEFAULT */
+        :root {
+            /* Spotlight Gradient: Starts Vivid Blue at TOP to blend with Status Bar */
+            --bg-body: linear-gradient(180deg, #1e40af 0%, #0f172a 45%, #000000 100%);
+            
+            --bg-card: rgba(15, 23, 42, 0.6); /* Very dark glass */
+            --bg-input: rgba(255, 255, 255, 0.07);
+            --header-bg: transparent; /* Transparent header to let body gradient show */
+            
+            /* Text */
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-input: #fff;
+            
+            /* Accents */
+            --primary: #3b82f6;
+            --cycle-box-bg: rgba(255, 255, 255, 0.08); /* Crystal clear glass */
+            --cycle-border: 1px solid rgba(255, 255, 255, 0.15);
+            --cycle-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+
+            /* UI Elements */
+            --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            --backdrop: blur(10px);
+            --card-radius: 24px;
+            --btn-radius: 50px;
+            
+            --nav-bg: rgba(0, 0, 0, 0.85);
+            --nav-border: 1px solid rgba(255,255,255,0.1);
+            
+            --repo-col: #60a5fa;
+            --success-col: #34d399;
+            --danger-col: #f87171;
+        }
+
+        /* 2. LIGHT MODE (Classic v4.6 Style) */
+        body.light-mode {
+            --bg-body: #f4f6f8; /* Solid Light Gray */
+            --bg-card: #ffffff;
+            --bg-input: #fafafa;
+            --header-bg: linear-gradient(180deg, #1565c0 0%, #0d47a1 100%); /* Classic Solid Header */
+            
+            /* Text */
+            --text: #37474f;
+            --text-muted: #546e7a;
+            --text-input: #333;
+            
+            /* Accents */
+            --primary: #1565c0;
+            --cycle-box-bg: rgba(255,255,255,0.1); 
+            --cycle-border: 1px solid rgba(255,255,255,0.2);
+            --cycle-shadow: none;
+
+            /* Standard UI */
+            --glass-border: 1px solid #eee;
+            --glass-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            --backdrop: none;
+            --card-radius: 15px;
+            --btn-radius: 10px;
+            
+            --nav-bg: #ffffff;
+            --nav-border: 1px solid #eee;
+            
+            --repo-col: #1976d2;
+            --success-col: #2e7d32;
+            --danger-col: #c62828;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            background: var(--bg-body); 
+            background-attachment: fixed; /* Crucial for the gradient background */
+            background-size: cover;
+            margin: 0; padding: 0; 
+            padding-bottom: 100px; 
+            padding-top: 0; 
+            color: var(--text); user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+        }
+
+        /* HEADER AREA */
+        header {
+            background: var(--header-bg);
+            color: white; 
+            padding: calc(env(safe-area-inset-top) + 5px) 20px 20px 20px; 
+            border-bottom-left-radius: 30px; border-bottom-right-radius: 30px;
+            position: relative; z-index: 100;
+            transition: all 0.3s ease;
+        }
+        body.light-mode header { 
+            box-shadow: 0 4px 15px rgba(21, 101, 192, 0.3); 
+            padding-top: calc(env(safe-area-inset-top) + 10px); 
+        }
+
+        .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; margin-top: 5px; }
+        .menu-btn { font-size: 1.6rem; cursor: pointer; background: rgba(255,255,255,0.1); border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; border: none; color: white; backdrop-filter: blur(5px); }
+        .app-name { font-weight: 800; letter-spacing: 0.5px; font-size: 1.1rem; }
+
+        /* HARMONIZED CYCLE BOX */
+        .cycle-box {
+            background: var(--cycle-box-bg);
+            border: var(--cycle-border);
+            padding: 20px; 
+            border-radius: 26px; 
+            position: relative; 
+            backdrop-filter: var(--backdrop);
+            -webkit-backdrop-filter: var(--backdrop);
+            box-shadow: var(--cycle-shadow);
+        }
+        
+        .cycle-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; }
+        .cycle-label { font-size: 0.75rem; color: rgba(255,255,255,0.8); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .minimal-btn { background: rgba(255,255,255,0.15); border: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+        .icon-svg { width: 20px; height: 20px; fill: white; }
+
+        .cycle-main-display { text-align: center; margin-bottom: 15px; margin-top:10px; }
+        .total-big { font-size: 3.2rem; font-weight: 800; line-height: 1; text-shadow: 0 2px 15px rgba(0,0,0,0.1); color: white; }
+        .total-sub { font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-top: 5px; }
+        
+        .cycle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .c-val { font-size: 1.2rem; font-weight: 700; color: white; }
+        .c-sub { font-size: 0.7rem; color: rgba(255,255,255,0.7); text-transform: uppercase; margin-top: 2px; }
+        
+        .reset-btn { 
+            width: 100%; 
+            background: rgba(255,255,255,0.2); 
+            color: #fff; 
+            border: 1px solid rgba(255,255,255,0.3); 
+            padding: 14px; 
+            border-radius: 16px; 
+            font-size: 0.95rem; 
+            cursor: pointer; 
+            font-weight: 700;
+            backdrop-filter: blur(5px);
+        }
+
+        .container { padding: 20px; margin-top: -10px; }
+        .section { display: none; animation: fadeIn 0.3s; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+
+        /* CARDS & INPUTS */
+        .card { 
+            background: var(--bg-card); 
+            border: var(--glass-border);
+            border-radius: var(--card-radius); 
+            padding: 24px; 
+            margin-bottom: 15px; 
+            box-shadow: var(--glass-shadow); 
+            backdrop-filter: var(--backdrop);
+            -webkit-backdrop-filter: var(--backdrop);
+        }
+        
+        .card h3 { margin: 0; padding-bottom: 10px; color: var(--text); font-size: 1.1rem; border-bottom: 1px solid rgba(128,128,128,0.2); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        body.light-mode .card h3 { color: var(--primary); }
+        .card h3.collapsed { border-bottom: none; padding-bottom: 0; }
+        .card-content { margin-top: 15px; transition: 0.3s; }
+        .card-content.hidden { display: none; }
+        .toggle-arrow { font-size: 0.8rem; color: var(--text-muted); transition: 0.3s; }
+        .collapsed .toggle-arrow { transform: rotate(-90deg); }
+
+        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; color: var(--text-muted); }
+        input, select { 
+            width: 100%; padding: 14px; margin-bottom: 15px; 
+            border: 1px solid rgba(128,128,128,0.2); 
+            border-radius: 12px; 
+            font-size: 16px; box-sizing: border-box; 
+            background: var(--bg-input); 
+            color: var(--text-input);
+        }
+        input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+        .btn { width: 100%; padding: 14px; border: none; border-radius: var(--btn-radius); font-size: 1rem; font-weight: bold; color: white; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: transform 0.1s; }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--primary); }
+        .btn-danger { background: var(--danger-col); }
+        .btn-success { background: var(--success-col); }
+        .btn-warning { background: var(--repo-col); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        
+        .checkbox-wrapper { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; background: var(--bg-input); padding: 10px; border-radius: 12px; border: 1px solid rgba(128,128,128,0.1); }
+        .checkbox-wrapper input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
+
+        .daily-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .mult-btn { padding: 15px; background: var(--bg-input); border: 1px solid rgba(128,128,128,0.2); border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 1rem; color: var(--text-muted); transition: all 0.2s ease; text-align: center; }
+        .mult-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* MENU BUTTONS */
+        .menu-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .menu-link-btn { 
+            width: 100%; min-height: 100px; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            background: var(--bg-card); 
+            padding: 20px; border-radius: 20px; 
+            box-shadow: var(--glass-shadow);
+            border: var(--glass-border);
+            backdrop-filter: var(--backdrop);
+            font-size: 1rem; font-weight: bold; color: var(--text); 
+            cursor: pointer; text-align: center; 
+        }
+        body.light-mode .menu-link-btn { color: #37474f; }
+        .menu-btn-icon { font-size: 2rem; margin-bottom: 8px; }
+
+        /* CALENDAR */
+        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; font-size: 1.1rem; color: var(--text); }
+        .cal-header-title { flex: 1; text-align: center; font-size: 1.1rem; color: var(--text); } 
+        .cal-nav-btn { background: none; border: none; font-size: 1.5rem; color: var(--primary); cursor: pointer; padding: 0 10px; }
+        
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+        .cal-day-name { font-size: 0.75rem; color: var(--text-muted); font-weight: bold; padding-bottom: 8px; text-transform: uppercase; }
+        .cal-cell { background: var(--bg-input); border: 1px solid rgba(128,128,128,0.1); border-radius: 10px; min-height: 50px; position: relative; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 4px; }
+        body.light-mode .cal-cell { background: #fff; border: 1px solid #eee; }
+        .cal-cell.today { border: 2px solid var(--primary); background: rgba(59, 130, 246, 0.1); }
+        .cal-cell.empty { background: transparent; border: none; cursor: default; }
+        .cal-date-num { font-size: 0.8rem; font-weight: bold; color: var(--text-muted); margin-bottom: 2px; }
+        .cal-dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; width: 100%; padding: 0 2px; }
+        .cal-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .cal-dot.planned { background: transparent !important; border: 1px solid; box-sizing: border-box; } 
+        .cal-dot.repo { background: var(--repo-col) !important; }
+        .cal-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; font-size: 0.8rem; justify-content: center; }
+        .legend-item { display: flex; align-items: center; gap: 5px; color: var(--text-muted); }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        .shift-type-selector { display: flex; gap: 10px; margin-bottom: 15px; }
+        .type-btn { flex: 1; padding: 10px; border: 1px solid rgba(128,128,128,0.2); background: var(--bg-input); border-radius: 10px; color: var(--text-muted); font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .type-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .settings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .settings-grid > div:nth-child(4), .settings-grid > div:nth-child(5) { grid-column: span 1.5; } 
+        .rounding-select-container { grid-column: span 3; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(128,128,128,0.1); }
+        .employee-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--bg-input); padding: 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(128,128,128,0.1); }
+        .employee-row .full-width { grid-column: 1 / -1; }
+        
+        .btn-add-tip { background-color: #007bff; color: white; padding: 12px; width: 100%; font-size: 16px; margin-top: 5px; border:none; border-radius:10px; cursor:pointer; }
+        .btn-calc-tip { background-color: var(--success-col); color: white; padding: 16px; width: 100%; font-size: 18px; margin-top: 10px; border:none; border-radius:10px; cursor:pointer; font-weight:bold; }
+        .btn-reset-tip { background-color: #6c757d; color: white; padding: 10px; width: 100%; margin-top: 20px; font-size: 14px; border:none; border-radius:10px; cursor:pointer; }
+        .btn-del-tip { background-color: var(--danger-col); color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 14px; margin-top: 22px; border:none; cursor:pointer; }
+        #resultsArea { border-top: 4px solid var(--success-col); }
+        .result-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(128,128,128,0.1); }
+        .res-name { font-weight: bold; font-size: 1.1em; }
+        .res-role { font-size: 0.8em; color: var(--text-muted); }
+        .res-money { font-weight: bold; color: var(--success-col); font-size: 1.2em; }
+        .total-money { text-align: center; font-size: 1.5em; color: var(--success-col); font-weight: 800; margin-top: 15px; padding: 10px; background: rgba(16, 185, 129, 0.1); border-radius: 8px; }
+
+        #qr-display { width: 100%; height: auto; border-radius: 10px; display: none; border: 2px dashed #ccc; padding: 10px; box-sizing: border-box; }
+        .qr-placeholder { text-align: center; color: #999; padding: 40px; border: 2px dashed #ccc; border-radius: 10px; }
+
+        /* MODAL */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 3000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; backdrop-filter: blur(5px); }
+        .modal-content { background: var(--bg-card); border: var(--glass-border); width: 100%; max-width: 400px; border-radius: 20px; padding: 20px; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: popIn 0.2s; color: var(--text); }
+        body.light-mode .modal-content { background: white; border: none; color: #333; }
+        @keyframes popIn { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+        .modal-head { font-weight: bold; font-size: 1.2rem; margin-bottom: 15px; color: var(--primary); display: flex; justify-content: space-between; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+        .detail-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(128,128,128,0.1); font-size: 0.95rem; }
+        .cc-item { padding: 10px; border-bottom: 1px solid rgba(128,128,128,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .cc-del { color: #f57c00; font-weight: bold; cursor: pointer; padding: 5px; font-size: 1.2rem; }
+
+        .cycle-history-item { background: var(--bg-input); border: 1px solid rgba(128,128,128,0.1); padding: 10px; margin-bottom: 8px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.2s; }
+        .cycle-info { flex: 1; pointer-events: none; }
+        
+        /* ΝΕΕΣ ΚΛΑΣΕΙΣ ΓΙΑ ΣΩΣΤΟ DARK/LIGHT MODE */
+        .cycle-range { font-weight: bold; font-size: 0.9rem; color: var(--text); }
+        .cycle-stats { font-size: 0.8rem; color: rgba(255,255,255,0.7); margin-top: 2px; }
+        
+        /* Overrides για Light Mode */
+        body.light-mode .cycle-range { color: #333; }
+        body.light-mode .cycle-stats { color: #666; }
+
+        .cycle-actions { display: flex; gap: 8px; }
+        .action-btn { background: rgba(128,128,128,0.1); color: var(--text); border: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; }
+
+        .btn-add-cycle { background-color: var(--primary); color: white; padding: 10px 20px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.15); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+        
+        .stats-summary { background: var(--bg-card); border: 1px solid rgba(128,128,128,0.1); margin-bottom: 20px; border-radius: 15px; overflow: hidden; font-size: 0.9rem; }
+        .stats-summary-head { background: rgba(128,128,128,0.1); color: var(--text); font-weight: bold; text-align: center; padding: 10px; }
+        .stats-row { display: flex; justify-content: space-between; padding: 10px 15px; border-bottom: 1px solid rgba(128,128,128,0.1); }
+        .stats-val { color: var(--primary); font-weight: bold; }
+        .mo-section { background: var(--bg-input); }
+
+        .excel-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+        .excel-table th { background: rgba(128,128,128,0.1); padding: 8px 4px; text-align: left; color: var(--text); }
+        .excel-table td { padding: 8px 4px; border-bottom: 1px solid rgba(128,128,128,0.1); color: var(--text); }
+        .row-money { font-weight: bold; font-size: 0.85rem; }
+        .row-sub { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+        
+        .month-header { background: var(--bg-input); color: var(--text); padding: 10px; cursor: pointer; border: 1px solid rgba(128,128,128,0.1); border-radius: 8px; margin-top: 8px; display: flex; flex-direction: column; }
+        .month-top-row { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 0.9rem; width: 100%; }
+        .month-stats-line { font-size: 0.75rem; color: var(--text); margin-top: 6px; background: rgba(0,0,0,0.05); padding: 5px; border-radius: 4px; display: flex; justify-content: space-between; }
+        .month-rows.hidden { display: none; }
+
+        /* MINIMAL NAV BAR */
+        .nav-bar { 
+            position: fixed; bottom: 15px; left: 15px; right: 15px; width: auto; 
+            background: var(--nav-bg); 
+            border: var(--nav-border);
+            backdrop-filter: blur(10px);
+            display: flex; justify-content: space-around; 
+            padding: 12px; 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1); 
+            z-index: 99; 
+            border-radius: 30px;
+        }
+        .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #64748b; font-size: 0.6rem; flex: 1; transition:0.2s; }
+        .nav-item.active { color: var(--primary); font-weight: bold; transform: translateY(-2px); }
+        
+        /* Minimal Icons (Outline Style) */
+        .nav-icon { 
+            width: 24px; height: 24px; 
+            fill: none; 
+            stroke: currentColor; 
+            stroke-width: 2; 
+            stroke-linecap: round; 
+            stroke-linejoin: round;
+        }
+        
+        .sidebar { position: fixed; top: 0; left: -280px; width: 280px; height: 100%; background: var(--white); z-index: 2000; transition: 0.3s; box-shadow: 2px 0 10px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+        .sidebar.open { left: 0; }
+        .sidebar-header { background: var(--primary); color: white; padding: 20px; font-weight: bold; }
+        .emp-list { flex: 1; overflow-y: auto; padding: 10px; background: var(--bg-card); }
+        .emp-item { padding: 15px; border-bottom: 1px solid rgba(128,128,128,0.1); cursor: pointer; color: var(--text); }
+        .emp-item.active { background: rgba(59, 130, 246, 0.1); color: var(--primary); font-weight: bold; border-radius: 8px; }
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1999; display: none; }
+        .sidebar-overlay.show { display: block; }
+    </style>
+</head>
+<body class="dark-mode"> <div class="sidebar-overlay" onclick="toggleMenu()"></div>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header" data-i18n="employers">👤 Εργοδότες</div>
+        <div class="emp-list" id="emp-list"></div>
+        <div style="padding:15px; border-top:1px solid rgba(128,128,128,0.1); background:var(--bg-card)"><button class="btn btn-primary" onclick="openAddEmpModal()" style="width:100%" data-i18n="add">+ Προσθήκη</button></div>
+    </div>
+
+    <div id="modal-payment" class="modal">
+        <div class="modal-content">
+            <div class="modal-head"><span data-i18n="reg_payment"></span> <button class="close-modal" onclick="closeModal('modal-payment')">×</button></div>
+            <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:15px">Επίλεξε μέχρι ποια ημερομηνία πληρώθηκες. Οι υπόλοιπες βάρδιες θα μεταφερθούν αυτόματα στον επόμενο κύκλο.</p>
+            <label>Πληρωμή έως και:</label>
+            <input type="date" id="pay-cutoff-date" onchange="updatePaymentPreview()">
+            <div id="payment-preview" style="background:var(--bg-input);padding:15px;border-radius:10px;margin-top:15px;text-align:center;">
+                <div style="font-weight:bold;font-size:1.2rem;color:var(--success-col)" id="pay-amount">0.00€</div>
+                <div style="font-size:0.8rem;color:var(--text-muted)" id="pay-info">0 βάρδιες</div>
+            </div>
+            <button class="btn btn-success" style="margin-top:15px" onclick="submitPayment()">✅ Επιβεβαίωση & Αρχειοθέτηση</button>
+        </div>
+    </div>
+
+    <div id="modal-add-emp" class="modal">
+        <div class="modal-content">
+            <div class="modal-head"><span data-i18n="add_emp_title">Προσθήκη Εργοδότη</span><button class="close-modal" onclick="closeModal('modal-add-emp')">×</button></div>
+            <label data-i18n="emp_name">Όνομα</label><input type="text" id="new-emp-name">
+            <label>Τύπος Πληρωμής</label>
+            <select id="new-emp-type" onchange="toggleNewEmpInputs()">
+                <option value="hourly">Ωρομίσθιο (€/ώρα)</option>
+                <option value="daily">Ημερομίσθιο (€/μέρα)</option>
+            </select>
+            <label id="lbl-new-rate" data-i18n="rate">Ωρομίσθιο (€)</label><input type="number" id="new-emp-rate" placeholder="4.5">
+            <div id="new-daily-hours-box" style="display:none;">
+                <label>Τυπικές Ώρες Ημέρας (για στατιστικά)</label>
+                <input type="number" id="new-emp-daily-hours" value="8">
+            </div>
+            <button class="btn btn-success" style="margin-top:15px;" onclick="confirmAddEmployer()" data-i18n="create">Δημιουργία</button>
+        </div>
+    </div>
+
+    <div id="modal-cycle-form" class="modal"><div class="modal-content"><div class="modal-head"><span id="cycle-form-title">Κύκλος</span><button class="close-modal" onclick="closeModal('modal-cycle-form')">×</button></div><label data-i18n="range">Εύρος</label><input type="text" id="mc-range"><label data-i18n="rate">Ωρομίσθιο</label><input type="number" id="mc-rate" step="0.1" oninput="calcCycleForm()"><label data-i18n="hours">Ώρες</label><input type="number" id="mc-hours" step="0.5" oninput="calcCycleForm()"><label data-i18n="wage_val">Αξία Ωρών</label><input type="number" id="mc-wage" readonly style="color:var(--primary);font-weight:bold"><label>Tips / Bonus</label><input type="number" id="mc-tips" step="0.5" oninput="calcCycleForm()"><div style="margin-top:20px;text-align:right;font-size:1.1rem"><span data-i18n="total">Σύνολο</span>: <b id="mc-total-display">0.00€</b></div><button class="btn btn-success" style="margin-top:15px" onclick="saveCycleForm()" data-i18n="save">Αποθήκευση</button></div></div>
+    <div id="modal-cycle-details" class="modal"><div class="modal-content"><div class="modal-head"><span data-i18n="details">Λεπτομέρειες</span><button class="close-modal" onclick="closeModal('modal-cycle-details')">×</button></div><div id="cycle-details-content"></div></div></div>
+    <div id="modal-current" class="modal">
+        <div class="modal-content">
+            <div class="modal-head"><span data-i18n="curr_cycle">Τρέχων Κύκλος</span><button class="close-modal" onclick="closeModal('modal-current')">×</button></div>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;" data-i18n="exclude_hint">Πατώντας ⛔ η βάρδια αφαιρείται...</p>
+            <div id="current-shifts-list" style="max-height:300px;overflow-y:auto;border:1px solid rgba(128,128,128,0.2);border-radius:8px"></div>
+        </div>
+    </div>
+
+    <div id="modal-cal-day" class="modal">
+        <div class="modal-content">
+            <div class="modal-head">
+                <span id="cal-day-title">Date</span>
+                <button class="close-modal" onclick="closeModal('modal-cal-day')">×</button>
+            </div>
+            <div id="cal-day-list" style="max-height:300px;overflow-y:auto; margin-bottom:15px;"></div>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-outline" id="cal-add-btn" style="flex:1" data-i18n="add_plan">+ Πρόγραμμα</button>
+                <button class="btn btn-warning" id="cal-add-repo" style="flex:1" data-i18n="add_repo">🏖️ Ρεπό</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-add-plan" class="modal">
+        <div class="modal-content">
+            <div class="modal-head"><span data-i18n="add_plan_title">Προσθήκη στο Πρόγραμμα</span><button class="close-modal" onclick="closeModal('modal-add-plan')">×</button></div>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:15px;">Αυτή η καταχώρηση είναι μόνο για το ημερολόγιο. Δεν επηρεάζει πληρωμές ή στατιστικά.</p>
+            <label data-i18n="date">Ημερομηνία</label><input type="date" id="p-date" readonly>
+            <div style="display:flex;gap:10px"><div style="flex:1"><label data-i18n="start">Έναρξη</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="p-start"></div><div style="flex:1"><label data-i18n="end">Λήξη (Προαιρετικό)</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="p-end"></div></div>
+            <button class="btn btn-success" style="margin-top:15px" onclick="savePlan()" data-i18n="save_plan">Αποθήκευση Προγράμματος</button>
+        </div>
+    </div>
+
+    <div id="modal-edit-shift" class="modal">
+        <div class="modal-content">
+            <div class="modal-head"><span data-i18n="edit_shift">Επεξεργασία Βάρδιας</span><button class="close-modal" onclick="closeModal('modal-edit-shift')">×</button></div>
+            
+            <div id="es-hourly-section">
+                <div class="shift-type-selector">
+                    <button id="es-type-whole" class="type-btn active" onclick="setEditShiftType('whole')" data-i18n="shift_whole">Συνεχόμενο</button>
+                    <button id="es-type-split" class="type-btn" onclick="setEditShiftType('split')" data-i18n="shift_split">Σπαστό</button>
+                </div>
+            </div>
+
+            <div id="es-daily-section" style="display:none; margin-bottom:15px;">
+                <label>Μεροκάματο</label>
+                <div class="daily-controls">
+                    <button class="mult-btn" id="es-mult-1" onclick="setEditMultiplier(1.0)">Ολόκληρο (1.0)</button>
+                    <button class="mult-btn" id="es-mult-0.5" onclick="setEditMultiplier(0.5)">Μισό (0.5)</button>
+                    <button class="mult-btn" id="es-mult-1.5" onclick="setEditMultiplier(1.5)">Ενάμιση (1.5)</button>
+                    <button class="mult-btn" id="es-mult-2" onclick="setEditMultiplier(2.0)">Διπλό (2.0)</button>
+                </div>
+            </div>
+
+            <label data-i18n="date">Ημερομηνία</label><input type="date" id="es-date">
+            
+            <div id="es-hourly-inputs">
+                <div style="display:flex;gap:10px"><div style="flex:1"><label data-i18n="start">Έναρξη</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="es-start"></div><div style="flex:1"><label data-i18n="end">Λήξη</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="es-end"></div></div>
+                <div id="es-slot2" style="display:none; gap:10px; margin-top:10px;">
+                     <div style="flex:1;"><label data-i18n="start_2">Έναρξη 2</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="es-start2"></div>
+<div style="flex:1;"><label data-i18n="end_2">Λήξη 2</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="es-end2"></div>
+                </div>
+            </div>
+
+            <div id="es-daily-inputs" style="display:none;">
+                <label>Βάρδια</label>
+                <select id="es-period" onchange="toggleEditDailyPeriod()">
+                    <option value="Πρωί">☀️ Πρωί</option>
+                    <option value="Βράδυ">🌙 Βράδυ</option>
+                    <option value="Άλλο">❓ Άλλο</option>
+                </select>
+                <div id="es-daily-custom-hours" style="display:none; gap:10px; margin-top:10px;">
+                    <div style="flex:1"><label data-i18n="start">Έναρξη</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="es-start-d"></div>
+<div style="flex:1"><label data-i18n="end">Λήξη</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="es-end-d"></div>
+                </div>
+            </div>
+
+            <label style="margin-top:15px" id="lbl-es-rate">Τιμή ώρας (€)</label><input type="number" id="es-rate" step="0.1">
+            <label>Tips / Bonus</label><input type="number" id="es-tips" step="0.5">
+            <button class="btn btn-success" style="margin-top:15px" onclick="saveShiftEdit()" data-i18n="update">Ενημέρωση</button>
+        </div>
+    </div>
+
+    <div id="modal-legacy" class="modal"><div class="modal-content"><div class="modal-head"><span data-i18n="init_data">Αρχικά Δεδομένα</span><button class="close-modal" onclick="closeModal('modal-legacy')">×</button></div><label data-i18n="old_hours">Παλιές Ώρες</label><input type="number" id="init-hours"><label data-i18n="old_tips">Παλιά Tips / Bonus</label><input type="number" id="init-tips"><label data-i18n="old_earn">Παλιά Κέρδη</label><input type="number" id="init-earnings"><label data-i18n="old_shifts">Παλιά Μεροκάματα</label><input type="number" id="init-shifts"><button class="btn btn-success" onclick="saveInitStats()" data-i18n="save">Αποθήκευση</button></div></div>
+
+    <header>
+        <div class="top-row">
+            <button class="menu-btn" onclick="toggleMenu()">☰</button>
+            <span class="app-name" id="current-emp-name">WorkWallet</span>
+            <div style="width:24px"></div> </div>
+        <div class="cycle-box">
+            <div class="cycle-header-row">
+                <div class="cycle-label" data-i18n="curr_cycle">ΤΡΕΧΩΝ ΚΥΚΛΟΣ ΠΛΗΡΩΜΗΣ</div>
+                <button class="minimal-btn" onclick="openCurrentCycleEdit()"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg></button>
+            </div>
+            <div class="cycle-main-display"><div class="total-big" id="cy-wage">0.00€</div><div class="total-sub" data-i18n="wage_val">ΑΞΙΑ ΩΡΩΝ</div></div>
+            <div class="cycle-grid">
+                <div style="text-align:center;border-right:1px solid rgba(255,255,255,0.2)"><div class="c-val" id="cy-hours">0.0</div><div class="c-sub" data-i18n="hours">Ωρες</div></div>
+                <div style="text-align:center"><div class="c-val" id="cy-earnings">0.00€</div><div class="c-sub" data-i18n="total_tips">Συνολο (+Tips / Bonus)</div></div>
+            </div>
+            <div style="text-align:center; width:100%">
+                <button class="reset-btn" onclick="openPaymentModal()" style="width:auto; display:inline-flex; align-items:center; gap:8px; padding:8px 20px; font-size:0.85rem; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.15); border-radius:30px;" data-i18n="reg_payment"></button>
+            </div>
+        </div>
+    </header>
+
+    <div id="home" class="section active container">
+        <div class="card">
+            <h3 data-i18n="new_shift">🕒 Νέα Βάρδια</h3>
+            
+            <div id="hourly-ui">
+                <div class="shift-type-selector">
+                    <button id="btn-type-whole" class="type-btn active" onclick="setShiftType('whole')" data-i18n="shift_whole">Συνεχόμενο</button>
+                    <button id="btn-type-split" class="type-btn" onclick="setShiftType('split')" data-i18n="shift_split">Σπαστό</button>
+                </div>
+                <label data-i18n="date">Ημερομηνία</label><input type="date" id="s-date">
+                <div style="display:flex; gap:10px;">
+                    <div style="flex:1"><label data-i18n="start">Έναρξη</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="s-start"></div>
+<div style="flex:1"><label data-i18n="end">Λήξη</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="s-end"></div>
+                </div>
+                <div id="s-slot2" style="display:none; gap:10px; margin-top:10px;">
+                    <div style="flex:1;"><label data-i18n="start_2">Έναρξη 2</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="s-start2"></div>
+<div style="flex:1;"><label data-i18n="end_2">Λήξη 2</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="s-end2"></div>
+                </div>
+            </div>
+
+            <div id="daily-ui" style="display:none;">
+                <label data-i18n="date">Ημερομηνία</label><input type="date" id="s-date-d">
+                <label>Βάρδια</label>
+                <select id="s-period" onchange="toggleDailyPeriod()">
+                    <option value="Πρωί">☀️ Πρωί</option>
+                    <option value="Βράδυ">🌙 Βράδυ</option>
+                    <option value="Άλλο">❓ Άλλο</option>
+                </select>
+                <div id="daily-custom-hours" style="display:none; gap:10px; margin-top:10px;">
+                    <div style="flex:1"><label data-i18n="start">Έναρξη</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="s-start-d"></div>
+<div style="flex:1"><label data-i18n="end">Λήξη</label><input type="text" inputmode="numeric" placeholder="  :   " maxlength="5" oninput="formatTimeInput(this)" id="s-end-d"></div>
+                </div>
+
+                <label style="margin-top:10px">Μεροκάματο</label>
+                <div class="daily-controls">
+                    <button class="mult-btn active" id="mult-1" onclick="setMultiplier(1.0)">Ολόκληρο (1.0)</button>
+                    <button class="mult-btn" id="mult-0.5" onclick="setMultiplier(0.5)">Μισό (0.5)</button>
+                    <button class="mult-btn" id="mult-1.5" onclick="setMultiplier(1.5)">Ενάμιση (1.5)</button>
+                    <button class="mult-btn" id="mult-2" onclick="setMultiplier(2.0)">Διπλό (2.0)</button>
+                </div>
+            </div>
+
+            <label style="margin-top:15px">Tips / Bonus (€)</label><input type="number" id="s-tips" placeholder="0.00" step="0.5">
+            <button class="btn btn-primary" onclick="saveShift()" data-i18n="add_shift">Προσθήκη Βάρδιας</button>
+        </div>
+    </div>
+
+    <div id="calendar" class="section container">
+        <div class="card">
+            <div class="cal-header">
+                <button class="cal-nav-btn" onclick="changeMonth(-1)">&#10094;</button>
+                <span id="cal-month-year" class="cal-header-title">Month Year</span>
+                <button class="cal-nav-btn" onclick="changeMonth(1)">&#10095;</button>
+            </div>
+            <div class="cal-grid" id="cal-days-header">
+                </div>
+            <div class="cal-grid" id="cal-body">
+                </div>
+            <div class="cal-legend" id="cal-legend">
+                </div>
+        </div>
+    </div>
+
+    <div id="stats" class="section container">
+        <div class="card">
+            <h3 class="collapsed" onclick="toggleCard('saved-cycles-content', this)"><span data-i18n="cycle_hist">💾 Ιστορικό Κύκλων Πληρωμών</span><span class="toggle-arrow">▼</span></h3>
+            <div id="saved-cycles-content" class="card-content hidden">
+                <div style="padding-bottom:10px;text-align:right;">
+                    <button class="btn-add-cycle" onclick="openCycleForm(null)" data-i18n="add_cycle">+ Προσθήκη Κύκλου</button>
+                </div>
+                <div id="cycles-list" style="max-height:250px;overflow-y:auto;"></div>
+            </div>
+        </div>
+        <div class="stats-summary">
+            <div class="stats-summary-head" data-i18n="gen_stats">ΓΕΝΙΚΑ ΣΤΑΤΙΣΤΙΚΑ</div>
+            <div class="stats-row"><span class="stats-lbl" data-i18n="tot_hours">Σύνολο Ωρών</span><span class="stats-val" id="st-hours">0</span></div>
+            <div class="stats-row"><span class="stats-lbl" data-i18n="tot_tips">Σύνολο Tips</span><span class="stats-val" id="st-tips">0.00€</span></div>
+            <div class="stats-row"><span class="stats-lbl" data-i18n="tot_earn">Σύνολο Κερδών</span><span class="stats-val" id="st-earnings">0.00€</span></div>
+            <div class="stats-row"><span class="stats-lbl" data-i18n="tot_shifts">Μεροκάματα</span><span class="stats-val" id="st-shifts">0</span></div>
+            <div class="stats-row mo-section" style="border-top:1px solid rgba(128,128,128,0.1);"><span class="stats-lbl" data-i18n="avg_tip_hr">Μ.Ο. Tips / Ώρα</span><span class="stats-val" id="mo-tips-hr">0.00€</span></div>
+            <div class="stats-row mo-section"><span class="stats-lbl" data-i18n="avg_tip_sh">Μ.Ο. Tips / Μεροκάματο</span><span class="stats-val" id="mo-tips-sh">0.00€</span></div>
+            <div class="stats-row mo-section"><span class="stats-lbl" data-i18n="avg_earn_sh">Μ.Ο. Κέρδη / Μεροκάματο</span><span class="stats-val" id="mo-earn-sh">0.00€</span></div>
+            <div class="stats-row mo-section"><span class="stats-lbl" data-i18n="avg_hr_sh">Μ.Ο. Ωρών / Μεροκάματο</span><span class="stats-val" id="mo-hrs-sh">0.0</span></div>
+            <div class="stats-row mo-section"><span class="stats-lbl" data-i18n="earn_per_hr">€ / Ώρα</span><span class="stats-val" id="earn-per-hr">0.00€</span></div>
+        </div>
+        <div class="card" style="padding:15px;"><h3 data-i18n="det_hist">Αναλυτικό Ιστορικό</h3><div id="history-container"></div></div>
+    </div>
+
+    <div id="qr" class="section container">
+        <div class="card">
+            <h3 data-i18n="work_card">🆔 Κάρτα Εργασίας</h3>
+            <div style="text-align:center; margin-top:15px;">
+                <div id="qr-wrapper">
+                    <div class="qr-placeholder" id="qr-placeholder" data-i18n="no_card">Δεν έχεις ανεβάσει κάρτα</div>
+                    <img id="qr-display" src="">
+                </div>
+                <br>
+                <input type="file" id="qr-input" accept="image/*" style="display:none" onchange="saveQR(this)">
+                <button class="btn btn-primary" onclick="document.getElementById('qr-input').click()" data-i18n="upload_card">📸 Ανέβασμα / Αλλαγή</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="menu" class="section container">
+        <div class="menu-container">
+            <button class="menu-link-btn" onclick="nav('tipcalc')">
+                <span class="menu-btn-icon">🔢</span>
+                <span>Tips Calculator</span>
+            </button>
+
+            <button class="menu-link-btn" onclick="nav('settings')">
+                <span class="menu-btn-icon">⚙️</span>
+                <span data-i18n="settings">Ρυθμίσεις</span>
+            </button>
+
+            <button class="menu-link-btn" onclick="toggleTheme()">
+                <span class="menu-btn-icon" id="theme-icon">☀️</span>
+                <span id="theme-text">Light Mode</span>
+            </button>
+
+            <button class="menu-link-btn" onclick="toggleAppLanguage()">
+                <span class="menu-btn-icon">🌐</span>
+                <span id="lang-text">English</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="tipcalc" class="section container">
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px; align-items:center;">
+            <button class="btn-outline" style="padding:5px 15px; font-size:0.8rem; border-radius:30px;" onclick="nav('menu')">🔙 Πίσω</button>
+            <h2 style="margin:0; font-size:1.4rem;" data-i18n="tip_calc_title">🍹 Tips Calculator</h2>
+        </div>
+        <details class="card" style="padding:15px;">
+            <summary style="font-weight:bold; color:var(--primary); cursor:pointer;">⚙️ <span data-i18n="settings">Ρυθμίσεις</span></summary>
+            <div class="settings-grid" style="margin-top:15px;">
+                <div><label data-i18n="role_service">Σέρβις</label><input type="number" id="rateService" value="1.0" step="0.1" oninput="tips_saveData()"></div>
+                <div><label data-i18n="role_bar">Μπαρ</label><input type="number" id="rateBar" value="1.0" step="0.1" oninput="tips_saveData()"></div>
+                <div><label data-i18n="role_assistant">Βοηθός</label><input type="number" id="rateAssistant" value="0.5" step="0.1" oninput="tips_saveData()"></div>
+                <div style="grid-column: span 1.5;"><label data-i18n="role_kitchen">Κουζίνα</label><input type="number" id="rateKitchen" value="0.2" step="0.05" oninput="tips_saveData()"></div>
+                <div style="grid-column: span 1.5;"><label data-i18n="role_lantza">Λάντζα</label><input type="number" id="rateLantza" value="0.15" step="0.05" oninput="tips_saveData()"></div>
+                <div class="rounding-select-container">
+                    <label data-i18n="rounding_mode">Στρογγυλοποίηση</label>
+                    <select id="roundingMode" style="background-color:rgba(128,128,128,0.1);" onchange="tips_saveData()">
+                        <option value="safe" data-i18n="round_safe">🛡️ Safe</option>
+                        <option value="half" data-i18n="round_half">⚖️ 0.50</option>
+                        <option value="none" data-i18n="round_none">🔢 Καμία</option>
+                    </select>
+                </div>
+            </div>
+        </details>
+        <div class="card">
+            <label style="font-size:1em;" data-i18n="total_tips_label">💰 ΣΥΝΟΛΟ TIPS / BONUS (€)</label>
+            <input type="number" id="totalTips" placeholder="0" style="font-size:2em; padding:15px; text-align:center; color:var(--success-col); font-weight:bold; background:transparent; border:none; border-bottom:1px solid rgba(128,128,128,0.2);">
+        </div>
+        <div id="staffList"></div>
+        <button class="btn-add-tip" onclick="tips_addRow()" data-i18n="add_person">+ Προσθήκη</button>
+        <button class="btn-calc-tip" onclick="tips_calculate()" data-i18n="calculate">ΥΠΟΛΟΓΙΣΜΟΣ</button>
+        <div id="resultsArea" class="card" style="display:none; margin-top:20px;">
+            <h3 style="text-align:center; margin-top:0;" data-i18n="results">📊 Αποτελέσματα</h3>
+            <div id="resultBody"></div>
+            <div class="total-money" id="checkTotal"></div>
+            <button class="btn-reset-tip" onclick="tips_reset()" data-i18n="reset">🔄 Νέος Υπολογισμός</button>
+        </div>
+    </div>
+
+    <div id="settings" class="section container">
+        <div style="margin-bottom:15px;">
+            <button class="btn-outline" style="padding:5px 15px; font-size:0.8rem; border-radius:30px;" onclick="nav('menu')">🔙 Πίσω</button>
+        </div>
+        <div class="card">
+            <h3 data-i18n="settings">⚙️ Ρυθμίσεις</h3>
+            <div class="checkbox-wrapper">
+                <input type="checkbox" id="set-rounding" onchange="toggleRoundingSetting()">
+                <label for="set-rounding" style="margin:0; font-weight:normal;" data-i18n="auto_round">Αυτόματη Στρογγυλοποίηση Ώρας (30')</label>
+            </div>
+            <div class="checkbox-wrapper">
+                <input type="checkbox" id="set-notifications" onchange="toggleNotificationSetting()">
+                <label for="set-notifications" style="margin:0; font-weight:normal;" data-i18n="enable_notif">Ενεργοποίηση Ειδοποιήσεων</label>
+            </div>
+            
+            <label data-i18n="emp_name">Όνομα</label><input type="text" id="set-name" onchange="updateEmpSettings()">
+            
+            <label>Τύπος Πληρωμής</label>
+            <select id="set-wage-type" onchange="changeWageType()">
+                <option value="hourly">Ωρομίσθιο (€/ώρα)</option>
+                <option value="daily">Ημερομίσθιο (€/μέρα)</option>
+            </select>
+            
+            <label id="lbl-set-rate" data-i18n="rate">Ωρομίσθιο (€)</label><input type="number" id="set-rate" onchange="updateEmpSettings()">
+            
+            <hr style="margin:20px 0; border:0; border-top:1px solid rgba(128,128,128,0.2);">
+            <button class="btn btn-primary" onclick="openInitStatsModal()" data-i18n="edit_init_data">📝 Επεξεργασία Αρχικών Δεδομένων</button>
+            <hr style="margin:20px 0; border:0; border-top:1px solid rgba(128,128,128,0.2);">
+            <button class="btn btn-danger" onclick="deleteCurrentEmployer()" data-i18n="del_emp">🗑️ Διαγραφή Εργοδότη</button>
+        </div>
+        <div class="card">
+            <h3 data-i18n="data">💾 Δεδομένα</h3>
+            <button class="btn btn-primary" onclick="backup()" data-i18n="export">Εξαγωγή Backup</button><br><br>
+            <button class="btn btn-primary" style="background:#475569" onclick="document.getElementById('file-in').click()" data-i18n="import">Εισαγωγή Backup</button>
+            <input type="file" id="file-in" style="display:none" onchange="restore(this)"><br><br>
+            <button class="btn btn-danger" style="opacity:0.6" onclick="wipe()" data-i18n="reset_app">Reset App</button>
+        </div>
+    </div>
+
+    <div class="nav-bar">
+        <button class="nav-item active" onclick="nav('home')" id="n-home">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span data-i18n="nav_home">Αρχική</span>
+        </button>
+        <button class="nav-item" onclick="nav('stats')" id="n-stats">
+            <svg class="nav-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            <span data-i18n="nav_hist">Ιστορικό</span>
+        </button>
+        <button class="nav-item" onclick="nav('qr')" id="n-qr">
+            <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <span data-i18n="nav_card">Κάρτα</span>
+        </button>
+        <button class="nav-item" onclick="nav('calendar')" id="n-calendar">
+            <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span data-i18n="nav_cal">Ημερ/γιο</span>
+        </button>
+        <button class="nav-item" onclick="nav('menu')" id="n-menu">
+            <svg class="nav-icon" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            <span data-i18n="nav_menu">Μενού</span>
+        </button>
+    </div>
+
+    <script src="cordova.js"></script>
+    <script>
+        // --- TRANSLATIONS ---
+        let appLang = 'el';
+        const trans = {
+            el: {
+                reg_payment: "💰 Καταχώρηση Πληρωμής",
+                curr_cycle: "ΤΡΕΧΩΝ ΚΥΚΛΟΣ ΠΛΗΡΩΜΗΣ", wage_val: "ΑΞΙΑ ΩΡΩΝ", hours: "Ώρες", total_tips: "Σύνολο (+Tips / Bonus)",
+                close_save: "💾 Κλείσιμο & Αποθήκευση", exclude_hint: "Πατώντας ⛔ η βάρδια αφαιρείται από τον τρέχοντα λογαριασμό αλλά παραμένει στο ιστορικό.",
+                new_shift: "🕒 Νέα Βάρδια", date: "Ημερομηνία", start: "Έναρξη", end: "Λήξη", add_shift: "Προσθήκη Βάρδιας",
+                cycle_hist: "💾 Ιστορικό Κύκλων Πληρωμών", add_cycle: "+ Προσθήκη Κύκλου", gen_stats: "ΓΕΝΙΚΑ ΣΤΑΤΙΣΤΙΚΑ",
+                tot_hours: "Σύνολο Ωρών", tot_tips: "Σύνολο Tips", tot_earn: "Σύνολο Κερδών", tot_shifts: "Μεροκάματα",
+                avg_tip_hr: "Μ.Ο. Tips / Ώρα", avg_tip_sh: "Μ.Ο. Tips / Μεροκάματο", avg_earn_sh: "Μ.Ο. Κέρδη / Μεροκάματο",
+                avg_hr_sh: "Μ.Ο. Ωρών / Μεροκάματο", det_hist: "Αναλυτικό Ιστορικό", work_card: "🆔 Κάρτα Εργασίας",
+                no_card: "Δεν έχεις ανεβάσει κάρτα", upload_card: "📸 Ανέβασμα / Αλλαγή", settings: "Ρυθμίσεις",
+                emp_name: "Όνομα", rate: "Ωρομίσθιο", edit_init_data: "📝 Επεξεργασία Αρχικών Δεδομένων",
+                del_emp: "🗑️ Διαγραφή Εργοδότη", data: "💾 Δεδομένα", export: "Εξαγωγή Backup", import: "Εισαγωγή Backup",
+                reset_app: "Reset App", nav_home: "Αρχική", nav_hist: "Ιστορικό", nav_card: "Κάρτα", nav_tips: "Tips", nav_set: "Ρυθμίσεις",
+                range: "Εύρος", total: "Σύνολο", save: "Αποθήκευση", details: "Λεπτομέρειες", edit_shift: "Επεξεργασία Βάρδιας", update: "Ενημέρωση",
+                init_data: "Αρχικά Δεδομένα", old_hours: "Παλιές Ώρες", old_tips: "Παλιά Tips", old_earn: "Παλιά Κέρδη", old_shifts: "Παλιά Μεροκάματα",
+                employers: "👤 Εργοδότες", add: "+ Προσθήκη", confirm_del: "Διαγραφή;", missing_fields: "Λείπουν στοιχεία", ok: "ΟΚ", empty: "Κενό",
+                role_service: "Σέρβις", role_bar: "Μπαρ", role_assistant: "Βοηθός", role_kitchen: "Κουζίνα", role_lantza: "Λάντζα",
+                rounding_mode: "Στρογγυλοποίηση", round_safe: "🛡️ Safe", round_half: "⚖️ 0.50", round_none: "🔢 Καμία",
+                total_tips_label: "💰 ΣΥΝΟΛΟ TIPS / BONUS (€)", add_person: "+ Προσθήκη", calculate: "ΥΠΟΛΟΓΙΣΜΟΣ", results: "Αποτελέσματα", reset: "🔄 Νέος Υπολογισμός",
+                alert_no_money: "⚠️ Ξέχασες τα λεφτά!", alert_no_hours: "⚠️ Δεν υπάρχουν ώρες!", res_leftover: "Περίσσεψαν", res_missing: "Λείπουν", res_exact: "Ακριβώς", res_shared: "Μοιράστηκαν",
+                lbl_name: "Όνομα", lbl_role: "Πόστο", lbl_from: "Από", lbl_to: "Έως", lbl_total_h: "Ώρες:", ph_name: "π.χ. Γιάννης",
+                add_emp_title: "Προσθήκη Εργοδότη", create: "Δημιουργία", rate_hist: "Τιμή ώρας (€)", tip_calc_title: "🍹 Tips Calculator",
+                shift_whole: "Συνεχόμενο", shift_split: "Σπαστό", start_2: "Έναρξη 2", end_2: "Λήξη 2",
+                nav_cal: "Ημερολόγιο", auto_round: "Αυτόματη Στρογγυλοποίηση Ώρας (30')", enable_notif: "Ενεργοποίηση Ειδοποιήσεων",
+                add_plan: "+ Πρόγραμμα", add_plan_title: "Προσθήκη στο Πρόγραμμα", save_plan: "Αποθήκευση Προγράμματος", nav_menu: "Μενού", add_repo: "🏖️ Ρεπό",
+                earn_per_hr: "€ / Ώρα", light_mode: "Light Mode", dark_mode: "Dark Mode", lang_text: "English"
+            },
+            en: {
+                reg_payment: "💰 Register Payment",
+                curr_cycle: "CURRENT PAYMENT CYCLE", wage_val: "WAGE VALUE", hours: "Hours", total_tips: "Total (+Tips)",
+                close_save: "💾 Close & Save", exclude_hint: "Pressing ⛔ excludes the shift from current cycle but keeps it in history.",
+                new_shift: "🕒 New Shift", date: "Date", start: "Start", end: "End", add_shift: "Add Shift",
+                cycle_hist: "💾 Payment Cycle History", add_cycle: "+ Add Cycle", gen_stats: "GENERAL STATISTICS",
+                tot_hours: "Total Hours", tot_tips: "Total Tips", tot_earn: "Total Earnings", tot_shifts: "Shifts",
+                avg_tip_hr: "Avg Tips / Hour", avg_tip_sh: "Avg Tips / Shift", avg_earn_sh: "Avg Earnings / Shift",
+                avg_hr_sh: "Avg Hours / Shift", det_hist: "Detailed History", work_card: "🆔 Work Card",
+                no_card: "No card uploaded", upload_card: "📸 Upload / Change", settings: "Settings",
+                emp_name: "Name", rate: "Rate", edit_init_data: "📝 Edit Initial Data",
+                del_emp: "🗑️ Delete Employer", data: "💾 Data", export: "Export Backup", import: "Import Backup",
+                reset_app: "Reset App", nav_home: "Home", nav_hist: "History", nav_card: "Card", nav_tips: "Tips", nav_set: "Settings",
+                range: "Range", total: "Total", save: "Save", details: "Details", edit_shift: "Edit Shift", update: "Update",
+                init_data: "Initial Data", old_hours: "Old Hours", old_tips: "Old Tips", old_earn: "Old Earnings", old_shifts: "Old Shifts",
+                employers: "👤 Employers", add: "+ Add", confirm_del: "Delete?", missing_fields: "Missing fields", ok: "OK", empty: "Empty",
+                role_service: "Service", role_bar: "Bar", role_assistant: "Assistant", role_kitchen: "Kitchen", role_lantza: "Dishwasher",
+                rounding_mode: "Rounding", round_safe: "🛡️ Safe", round_half: "⚖️ 0.50", round_none: "🔢 None",
+                total_tips_label: "💰 TOTAL TIPS (€)", add_person: "+ Add", calculate: "CALCULATE", results: "Results", reset: "🔄 Reset",
+                alert_no_money: "⚠️ No money!", alert_no_hours: "⚠️ No hours!", res_leftover: "Left", res_missing: "Missing", res_exact: "Exact", res_shared: "Shared",
+                lbl_name: "Name", lbl_role: "Role", lbl_from: "From", lbl_to: "To", lbl_total_h: "Hours:", ph_name: "e.g. John",
+                add_emp_title: "Add Employer", create: "Create", rate_hist: "Hourly Rate (€)", tip_calc_title: "🍹 Tips Calculator",
+                shift_whole: "Continuous", shift_split: "Split", start_2: "Start 2", end_2: "End 2",
+                nav_cal: "Calendar", auto_round: "Auto Round Time (30')", enable_notif: "Enable Notifications",
+                add_plan: "+ Schedule", add_plan_title: "Add to Schedule", save_plan: "Save to Schedule", nav_menu: "Menu", add_repo: "🏖️ Day Off",
+                earn_per_hr: "€ / Hour", light_mode: "Light Mode", dark_mode: "Dark Mode", lang_text: "Ελληνικά"
+            }
+        };
+
+        const DAYS_EL = ['Κυριακή', 'Δευτέρα', 'Τρίτη', 'Τετάρτη', 'Πέμπτη', 'Παρασκευή', 'Σάββατο'];
+        const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const MONTHS_EL = ['ΙΑΝΟΥΑΡΙΟΣ', 'ΦΕΒΡΟΥΑΡΙΟΣ', 'ΜΑΡΤΙΟΣ', 'ΑΠΡΙΛΙΟΣ', 'ΜΑΙΟΣ', 'ΙΟΥΝΙΟΣ', 'ΙΟΥΛΙΟΣ', 'ΑΥΓΟΥΣΤΟΣ', 'ΣΕΠΤΕΜΒΡΙΟΣ', 'ΟΚΤΩΒΡΙΟΣ', 'ΝΟΕΜΒΡΙΟΣ', 'ΔΕΚΕΜΒΡΙΟΣ'];
+        const MONTHS_EN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+        const DAYS_SHORT_EL = ['Κυρ', 'Δευ', 'Τρι', 'Τετ', 'Πεμ', 'Παρ', 'Σαβ'];
+        const DAYS_SHORT_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const COLORS = ['#e53935', '#43a047', '#fb8c00', '#8e24aa', '#00acc1', '#3949ab', '#d81b60'];
+
+window.AppDebugLogs = [];
+        window.addEventListener('error', function(e) { 
+            const stack = e.error && e.error.stack ? e.error.stack : `${e.message} in ${e.filename}:${e.lineno}`;
+            window.AppDebugLogs.push(`[CRITICAL] ${stack}`);
+            try { localStorage.setItem('WorkWallet_CrashLogs', JSON.stringify(window.AppDebugLogs)); } catch(err){}
+        });
+        window.addEventListener('unhandledrejection', function(e) {
+            const reason = e.reason instanceof Error ? e.reason.stack : e.reason;
+            window.AppDebugLogs.push(`[PROMISE] ${reason}`);
+            try { localStorage.setItem('WorkWallet_CrashLogs', JSON.stringify(window.AppDebugLogs)); } catch(err){}
+        });
+
+        let db = { employers: [], currentId: null, settings: { autoRound: false, notifications: false } };
+        let isProcessingTransaction = false;
+        let editingCycleIndex = null;
+        let editingShiftId = null;
+        let isSplitShift = false; 
+        let isEditSplitShift = false; 
+        let currentCalDate = new Date(); 
+        let currentMultiplier = 1.0; 
+        let editMultiplier = 1.0; 
+        let isDarkMode = true;
+
+        function t(key) { return trans[appLang][key] || key; }
+
+        function applyAppTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(el => { el.innerText = t(el.getAttribute('data-i18n')); });
+            document.querySelectorAll('.name-input').forEach(el => el.placeholder = t('ph_name'));
+            // Update Toggle Texts
+            document.getElementById('theme-text').innerText = isDarkMode ? t('light_mode') : t('dark_mode');
+            document.getElementById('theme-icon').innerText = isDarkMode ? '☀️' : '🌙';
+            document.getElementById('lang-text').innerText = appLang === 'el' ? 'English' : 'Ελληνικά';
+            drawCalendar(); 
+            updateUI(); 
+            tips_applyLanguage(); 
+        }
+
+        function toggleAppLanguage() {
+            appLang = appLang === 'el' ? 'en' : 'el';
+            localStorage.setItem('appLang', appLang);
+            applyAppTranslations();
+        }
+        
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            const metaThemeColor = document.querySelector("meta[name='theme-color']");
+            if(isDarkMode) {
+                document.body.classList.remove('light-mode');
+                document.body.classList.add('dark-mode');
+                if(metaThemeColor) metaThemeColor.setAttribute("content", "#1e40af");
+            } else {
+                document.body.classList.remove('dark-mode');
+                document.body.classList.add('light-mode');
+                if(metaThemeColor) metaThemeColor.setAttribute("content", "#1565c0");
+            }
+            localStorage.setItem('themeMode', isDarkMode ? 'dark' : 'light');
+            applyAppTranslations();
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return "";
+            const [y, m, d] = dateStr.split('-'); 
+            return `${d}/${m}/${y}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.addEventListener('deviceready', () => {
+                
+                // --- FIX ΓΙΑ ANDROID APK STATUS BAR (FULL SCREEN) ---
+                // Εάν το κινητό υποστηρίζει το plugin Status Bar, κρύψ'το.
+                if (window.StatusBar) {
+                    window.StatusBar.hide();
+                    if(window.StatusBar.overlaysWebView) {
+                        window.StatusBar.overlaysWebView(true);
+                    }
+                }
+                // Εάν υπάρχει το AndroidFullScreen Plugin
+                if(window.AndroidFullScreen) {
+                    window.AndroidFullScreen.immersiveMode();
+                }
+
+                if(window.cordova && cordova.plugins && cordova.plugins.notification) {
+                    cordova.plugins.notification.local.hasPermission(function (granted) {
+                        if(!granted) cordova.plugins.notification.local.requestPermission();
+                    });
+                }
+            }, false);
+
+            loadDB();
+            const savedLang = localStorage.getItem('appLang');
+            if (savedLang) { appLang = savedLang; } 
+            else { const sysLang = navigator.language || navigator.userLanguage || "en"; appLang = sysLang.startsWith("el") ? "el" : "en"; }
+            
+            const savedTheme = localStorage.getItem('themeMode');
+            const metaThemeColor = document.querySelector("meta[name='theme-color']");
+            if(savedTheme === 'light') {
+                isDarkMode = false;
+                document.body.classList.remove('dark-mode');
+                document.body.classList.add('light-mode');
+                if(metaThemeColor) metaThemeColor.setAttribute("content", "#1565c0");
+            } else {
+                document.body.classList.add('dark-mode');
+                if(metaThemeColor) metaThemeColor.setAttribute("content", "#1e40af");
+            }
+
+            applyAppTranslations();
+            if (db.employers.length === 0) createEmployer("Employer 1", 4.5);
+            
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const todayStr = `${year}-${month}-${day}`;
+            document.getElementById('s-date').value = todayStr;
+            document.getElementById('s-date-d').value = todayStr;
+            
+            if(!db.settings) db.settings = { autoRound: false, notifications: false };
+            document.getElementById('set-rounding').checked = db.settings.autoRound;
+            document.getElementById('set-notifications').checked = db.settings.notifications;
+
+            try {
+                updateUI();
+                tips_loadData();
+                drawCalendar();
+            } catch(e) {
+                console.error("Critical Render Error:", e);
+                alert("App Recovered from error: " + e.message);
+            }
+
+            setInterval(checkNotifications, 60000); 
+        });
+
+        // ... [DATABASE & APP LOGIC] ...
+        function loadDB() {
+            try {
+                const stored = localStorage.getItem('WorkWallet_Stable_v1'); 
+                if (stored) {
+                    db = JSON.parse(stored);
+                    if(db.employers) {
+                        db.employers.forEach(e => {
+                            if(!e.plans) e.plans = [];
+                            if(!e.timeOff) e.timeOff = [];
+                            if(!e.shifts) e.shifts = [];
+                            if(!e.pastCycles) e.pastCycles = [];
+                            if(!e.initStats) e.initStats = {hours:0,tips:0,earnings:0,shifts:0};
+                            if(!e.wageType) e.wageType = 'hourly';
+                            if(!e.dailyHours) e.dailyHours = 8;
+                        });
+                    }
+                    saveDB(); 
+                }
+            } catch (err) {
+                console.error("DB Load Error", err);
+                alert("Error loading data. DB might be reset if continued.");
+            }
+        }
+        function saveDB() {
+            localStorage.setItem('WorkWallet_Stable_v1', JSON.stringify(db));
+            updateUI();
+        }
+        function getEmp() { return db.employers.find(e => e.id === db.currentId); }
+
+        function toggleNewEmpInputs() {
+            const type = document.getElementById('new-emp-type').value;
+            const dhBox = document.getElementById('new-daily-hours-box');
+            const rateLbl = document.getElementById('lbl-new-rate');
+            
+            if(type === 'daily') {
+                dhBox.style.display = 'block';
+                rateLbl.innerText = "Ημερομίσθιο (€)";
+            } else {
+                dhBox.style.display = 'none';
+                rateLbl.innerText = "Ωρομίσθιο (€)";
+            }
+        }
+
+        function createEmployer(name, rate, wageType='hourly', dailyHours=8) {
+            const newId = Date.now();
+            db.employers.push({ 
+                id: newId, name: name, rate: parseFloat(rate), 
+                wageType: wageType,
+                dailyHours: parseFloat(dailyHours),
+                shifts: [], plans: [], timeOff: [],
+                cycleStart: Date.now(), pastCycles: [],
+                initStats: { hours:0, tips:0, earnings:0, shifts:0 },
+                qrCode: null
+            });
+            db.currentId = newId; saveDB();
+            updateUI();
+        }
+
+        function confirmAddEmployer() {
+            const n = document.getElementById('new-emp-name').value;
+            const r = document.getElementById('new-emp-rate').value;
+            const typeEl = document.getElementById('new-emp-type');
+            const type = typeEl ? typeEl.value : 'hourly';
+            const dh = document.getElementById('new-emp-daily-hours').value;
+
+            if(!n) return alert(t('missing_fields'));
+            createEmployer(n, r || (type==='hourly'?"4.5":"50"), type, dh || 8);
+            document.getElementById('modal-add-emp').style.display = 'none';
+            toggleMenu();
+        }
+
+        function changeWageType() {
+            const newType = document.getElementById('set-wage-type').value;
+            const emp = getEmp();
+            emp.wageType = newType;
+            if(newType === 'daily' && !emp.dailyHours) emp.dailyHours = 8;
+            saveDB();
+            updateUI();
+        }
+
+        function setMultiplier(val) {
+            currentMultiplier = val;
+            document.querySelectorAll('#daily-ui .mult-btn').forEach(b => b.classList.remove('active'));
+            let idSuffix = val;
+            if(val === 1.0) idSuffix = '1';
+            if(val === 2.0) idSuffix = '2';
+            const btn = document.getElementById('mult-' + idSuffix);
+            if(btn) btn.classList.add('active');
+        }
+        function setEditMultiplier(val) {
+            editMultiplier = val;
+            document.querySelectorAll('#es-daily-section .mult-btn').forEach(b => b.classList.remove('active'));
+            let idSuffix = val;
+            if(val === 1.0) idSuffix = '1';
+            if(val === 2.0) idSuffix = '2';
+            const btn = document.getElementById('es-mult-' + idSuffix);
+            if(btn) btn.classList.add('active');
+        }
+
+        function toggleDailyPeriod() {
+            const val = document.getElementById('s-period').value;
+            const customBox = document.getElementById('daily-custom-hours');
+            if (val === 'Άλλο') {
+                customBox.style.display = 'flex';
+            } else {
+                customBox.style.display = 'none';
+                document.getElementById('s-start-d').value = '';
+                document.getElementById('s-end-d').value = '';
+            }
+        }
+        
+        function toggleEditDailyPeriod() {
+            const val = document.getElementById('es-period').value;
+            const customBox = document.getElementById('es-daily-custom-hours');
+            if (val === 'Άλλο') {
+                customBox.style.display = 'flex';
+            } else {
+                customBox.style.display = 'none';
+            }
+        }
+
+        function toggleNotificationSetting() {
+            if(!db.settings) db.settings = {};
+            const isEnabled = document.getElementById('set-notifications').checked;
+            db.settings.notifications = isEnabled;
+            saveDB();
+            rescheduleAllNotifications();
+        }
+
+        function rescheduleAllNotifications() {
+            if (!window.cordova || !cordova.plugins || !cordova.plugins.notification || !cordova.plugins.notification.local) return;
+            cordova.plugins.notification.local.cancelAll(() => {
+                if(!db.settings.notifications) return;
+                let notifs = [];
+                let idCounter = 1;
+                db.employers.forEach(emp => {
+                    if(emp.shifts) {
+                        emp.shifts.forEach(s => {
+                            if (!s.excluded && emp.wageType === 'hourly') {
+                                scheduleSingle(notifs, idCounter++, s.date, s.start, -30, "⏰ Work starts in 30min!", emp.name);
+                                if(s.end) scheduleSingle(notifs, idCounter++, s.date, s.end, 0, "🏁 Happy resting! Good job!", emp.name);
+                                if(s.isSplit) {
+                                    scheduleSingle(notifs, idCounter++, s.date, s.start2, -30, "⏰ Shift 2 starts in 30min!", emp.name);
+                                    if(s.end2) scheduleSingle(notifs, idCounter++, s.date, s.end2, 0, "🏁 Happy resting! Good job!", emp.name);
+                                }
+                            }
+                        });
+                    }
+                    if(emp.plans) {
+                        emp.plans.forEach(p => {
+                            scheduleSingle(notifs, idCounter++, p.date, p.start, -30, "⏰ Work starts in 30min! (Plan)", emp.name);
+                            if(p.end) scheduleSingle(notifs, idCounter++, p.date, p.end, 0, "🏁 Happy resting! (Plan)", emp.name);
+                        });
+                    }
+                });
+                if(notifs.length > 0) cordova.plugins.notification.local.schedule(notifs);
+            });
+        }
+
+        function scheduleSingle(list, id, dateStr, timeStr, offsetMinutes, msg, title) {
+            if(!dateStr || !timeStr) return;
+            const [y, m, d] = dateStr.split('-');
+            const [h, min] = timeStr.split(':');
+            let triggerDate = new Date(y, m-1, d, h, min, 0);
+            triggerDate.setMinutes(triggerDate.getMinutes() + offsetMinutes);
+            if (triggerDate > new Date()) {
+                list.push({ id: id, title: title, text: msg, trigger: { at: triggerDate }, foreground: true, vibrate: true });
+            }
+        }
+
+        function checkNotifications() { if (!db.settings.notifications) return; }
+
+function formatTimeInput(input) {
+            let val = input.value.replace(/\D/g, ''); // Κρατάει μόνο αριθμούς
+            if (val.length >= 3) {
+                val = val.slice(0, 2) + ':' + val.slice(2, 4);
+            }
+            input.value = val;
+        }
+
+        function roundTime(timeStr) {
+            if(!timeStr) return "";
+            if(!db.settings.autoRound) return timeStr;
+            const [h, m] = timeStr.split(':').map(Number);
+            let totalMins = h * 60 + m;
+            let rounded = Math.round(totalMins / 30) * 30; 
+            let newH = Math.floor(rounded / 60);
+            let newM = rounded % 60;
+            if(newH >= 24) newH = 0; 
+            return `${String(newH).padStart(2,'0')}:${String(newM).padStart(2,'0')}`;
+        }
+
+        function toggleRoundingSetting() {
+            if(!db.settings) db.settings = {};
+            db.settings.autoRound = document.getElementById('set-rounding').checked;
+            saveDB();
+        }
+
+        function setShiftType(type) {
+            isSplitShift = (type === 'split');
+            if(isSplitShift) {
+                document.getElementById('btn-type-split').classList.add('active');
+                document.getElementById('btn-type-whole').classList.remove('active');
+                document.getElementById('s-slot2').style.display = 'flex';
+            } else {
+                document.getElementById('btn-type-whole').classList.add('active');
+                document.getElementById('btn-type-split').classList.remove('active');
+                document.getElementById('s-slot2').style.display = 'none';
+                document.getElementById('s-start2').value = '';
+                document.getElementById('s-end2').value = '';
+            }
+        }
+
+        function setEditShiftType(type) {
+            isEditSplitShift = (type === 'split');
+            if(isEditSplitShift) {
+                document.getElementById('es-type-split').classList.add('active');
+                document.getElementById('es-type-whole').classList.remove('active');
+                document.getElementById('es-slot2').style.display = 'flex';
+            } else {
+                document.getElementById('es-type-whole').classList.add('active');
+                document.getElementById('es-type-split').classList.remove('active');
+                document.getElementById('es-slot2').style.display = 'none';
+                document.getElementById('es-start2').value = '';
+                document.getElementById('es-end2').value = '';
+            }
+        }
+
+     const safeFloat = (num) => {
+            const parsed = parseFloat(num);
+            if (isNaN(parsed) || !Number.isFinite(parsed)) return 0;
+            return Number((Math.round((parsed + Number.EPSILON) * 1000000) / 1000000).toFixed(6));
+        };
+
+        function calcTimeDiff(s, e) {
+            if(!s || !e) return 0;
+            let d1 = new Date(`2000-01-01T${s}`);
+            let d2 = new Date(`2000-01-01T${e}`);
+            if(d2 < d1) d2.setDate(d2.getDate()+1);
+            return (d2 - d1) / (1000*60*60);
+        }
+
+        // --- TIPS LOGIC ---
+        function tips_applyLanguage(){document.querySelectorAll('.role-select').forEach(s=>{s.options[0].text=t('role_service');s.options[1].text=t('role_bar');s.options[2].text=t('role_assistant');s.options[3].text=t('role_kitchen');s.options[4].text=t('role_lantza')});document.querySelectorAll('.lbl-name').forEach(e=>e.innerText=t('lbl_name'));document.querySelectorAll('.lbl-role').forEach(e=>e.innerText=t('lbl_role'));document.querySelectorAll('.lbl-from').forEach(e=>e.innerText=t('lbl_from'));document.querySelectorAll('.lbl-to').forEach(e=>e.innerText=t('lbl_to'));document.querySelectorAll('.lbl-total-h').forEach(e=>e.innerText=t('lbl_total_h'));}
+        function tips_saveData(){const s={rates:{service:parseFloat(document.getElementById('rateService').value),bar:parseFloat(document.getElementById('rateBar').value),assistant:parseFloat(document.getElementById('rateAssistant').value),kitchen:parseFloat(document.getElementById('rateKitchen').value),lantza:parseFloat(document.getElementById('rateLantza').value)},mode:document.getElementById('roundingMode').value};const st=[];document.querySelectorAll('.employee-row').forEach(r=>{st.push({name:r.querySelector('.name-input').value,role:r.querySelector('.role-select').value})});localStorage.setItem('tipsAppSettings',JSON.stringify(s));localStorage.setItem('tipsAppStaff',JSON.stringify(st))}
+        function tips_loadData(){const s=localStorage.getItem('tipsAppSettings');if(s){const p=JSON.parse(s);document.getElementById('rateService').value=p.rates.service;document.getElementById('rateBar').value=p.rates.bar;document.getElementById('rateAssistant').value=p.rates.assistant;document.getElementById('rateKitchen').value=p.rates.kitchen;document.getElementById('rateLantza').value=p.rates.lantza;document.getElementById('roundingMode').value=p.mode}const st=localStorage.getItem('tipsAppStaff');const c=document.getElementById('staffList');c.innerHTML='';if(st&&JSON.parse(st).length>0){JSON.parse(st).forEach(p=>tips_createRow(p.name,p.role))}else{tips_createRow('','service');tips_createRow('','bar')}tips_applyLanguage()}
+        function tips_addRow(){tips_createRow('','service');tips_applyLanguage();tips_saveData()}
+        function tips_createRow(n,r){const c=document.getElementById('staffList');const d=document.createElement('div');d.className='employee-row';const g=x=>x===r?'selected':'';d.innerHTML=`<div class="full-width"><label class="lbl-name">${t('lbl_name')}</label><input type="text" class="name-input" value="${n}" placeholder="${t('ph_name')}" oninput="tips_saveData()"></div><div style="grid-column:1/-1;display:flex;gap:10px"><div style="flex:1"><label class="lbl-role">${t('lbl_role')}</label><select class="role-select" onchange="tips_saveData()"><option value="service" ${g('service')}>${t('role_service')}</option><option value="bar" ${g('bar')}>${t('role_bar')}</option><option value="assistant" ${g('assistant')}>${t('role_assistant')}</option><option value="kitchen" ${g('kitchen')}>${t('role_kitchen')}</option><option value="lantza" ${g('lantza')}>${t('role_lantza')}</option></select></div><div style="width:40px;"><button class="btn-del-tip" onclick="tips_deleteRow(this)">✕</button></div></div><div><label class="lbl-from">${t('lbl_from')}</label><input type="time" class="start-time" onchange="tips_calcH(this)"></div><div><label class="lbl-to">${t('lbl_to')}</label><input type="time" class="end-time" onchange="tips_calcH(this)"></div><div class="full-width" style="background:rgba(0,0,0,0.05);padding:5px;text-align:center;border-radius:12px;"><span class="lbl-total-h">${t('lbl_total_h')}</span> <strong class="hours-display">0</strong></div>`;c.appendChild(d)}
+        function tips_deleteRow(b){b.closest('.employee-row').remove();tips_saveData()}
+        function tips_calcH(i){const r=i.closest('.employee-row');const s=tips_parseM(r.querySelector('.start-time').value);const e=tips_parseM(r.querySelector('.end-time').value);if(!isNaN(s)&&!isNaN(e)){let end=e<s?e+1440:e;r.querySelector('.hours-display').innerText=((end-s)/60).toFixed(2)}}
+        function tips_parseM(t){if(!t)return NaN;const[h,m]=t.split(':').map(Number);return h*60+m}
+        function tips_calculate(){const d=trans[appLang];const tot=parseFloat(document.getElementById('totalTips').value);if(!tot){alert(t('alert_no_money'));return}const rates={service:parseFloat(document.getElementById('rateService').value),bar:parseFloat(document.getElementById('rateBar').value),assistant:parseFloat(document.getElementById('rateAssistant').value),kitchen:parseFloat(document.getElementById('rateKitchen').value),lantza:parseFloat(document.getElementById('rateLantza').value)};const mode=document.getElementById('roundingMode').value;let pts=0,st=[];document.querySelectorAll('.employee-row').forEach(r=>{let h=parseFloat(r.querySelector('.hours-display').innerText)||0;if(h>0){let role=r.querySelector('.role-select').value;let coef=rates[role];pts+=h*coef;st.push({name:r.querySelector('.name-input').value||"Unknown",role:role,h:h,coef:coef})}});if(pts===0){alert(t('alert_no_hours'));return}let raw=tot/pts;let sum=0;const rd=document.getElementById('resultBody');rd.innerHTML="";st.forEach(p=>{let ex=p.h*p.coef*raw;let fin;if(mode==='safe')fin=Math.floor(ex*2)/2;else if(mode==='half')fin=Math.round(ex*2)/2;else fin=Math.round(ex*100)/100;sum+=fin;let rName=d['role_'+p.role]||p.role;rd.innerHTML+=`<div class="result-item"><div><div class="res-name">${p.name}</div><div class="res-role">${rName} (${p.h}h)</div></div><div class="res-money">${fin.toFixed(2)}€</div></div>`});let diff=tot-sum;let dt=Math.abs(diff)<0.01?`(${t('res_exact')})`:diff>0?`(${t('res_leftover')}: ${diff.toFixed(2)}€)`:`(${t('res_missing')}: ${Math.abs(diff).toFixed(2)}€)`;let dc=Math.abs(diff)<0.01?"var(--text)":diff>0?"var(--success-col)":"var(--danger-col)";document.getElementById('checkTotal').innerHTML=`${t('res_shared')}: ${sum.toFixed(2)}€ <br> <span style="font-size:0.7em;color:${dc}">${dt}</span>`;document.getElementById('resultsArea').style.display="block";document.getElementById('resultsArea').scrollIntoView({behavior:"smooth"})}
+        function tips_reset(){document.getElementById('totalTips').value='';document.getElementById('resultsArea').style.display='none';document.querySelectorAll('.hours-display').forEach(e=>e.innerText='0');document.querySelectorAll('input[type="time"]').forEach(e=>e.value='')}
+
+        // --- QR ---
+        function saveQR(input) { if(input.files && input.files[0]) { const r=new FileReader(); r.onload=e=>{getEmp().qrCode=e.target.result; saveDB(); renderQR();}; r.readAsDataURL(input.files[0]); } }
+        function renderQR() { const e=getEmp(); const i=document.getElementById('qr-display'); const p=document.getElementById('qr-placeholder'); if(e.qrCode){i.src=e.qrCode;i.style.display='block';p.style.display='none'}else{i.style.display='none';p.style.display='block'} }
+
+        // --- SHIFT EDITING ---
+        function openShiftEdit(id) {
+            editingShiftId = id;
+            const emp = getEmp();
+            const s = emp.shifts.find(x => x.id === id); if (!s) return;
+            
+            document.getElementById('es-date').value = s.date;
+            document.getElementById('es-start').value = s.start;
+            document.getElementById('es-end').value = s.end;
+            document.getElementById('es-start2').value = s.start2 || '';
+            document.getElementById('es-end2').value = s.end2 || '';
+            document.getElementById('es-tips').value = s.tips;
+            document.getElementById('es-rate').value = s.rate || emp.rate;
+
+            if (emp.wageType === 'daily') {
+                document.getElementById('es-hourly-section').style.display = 'none';
+                document.getElementById('es-hourly-inputs').style.display = 'none';
+                
+                document.getElementById('es-daily-section').style.display = 'block';
+                document.getElementById('es-daily-inputs').style.display = 'block';
+                document.getElementById('lbl-es-rate').innerText = "Τιμή Ημέρας (€)";
+
+                let mult = 1.0;
+                if(s.rate > 0) mult = s.wage / s.rate;
+                setEditMultiplier(mult);
+
+                if(s.period) {
+                    document.getElementById('es-period').value = s.period;
+                    if(s.period === 'Άλλο') {
+                        document.getElementById('es-start-d').value = s.start || '';
+                        document.getElementById('es-end-d').value = s.end || '';
+                    }
+                } else {
+                    document.getElementById('es-period').value = 'Πρωί';
+                }
+                toggleEditDailyPeriod();
+
+            } else {
+                document.getElementById('es-hourly-section').style.display = 'block';
+                document.getElementById('es-hourly-inputs').style.display = 'block';
+                
+                document.getElementById('es-daily-section').style.display = 'none';
+                document.getElementById('es-daily-inputs').style.display = 'none';
+                document.getElementById('lbl-es-rate').innerText = "Τιμή ώρας (€)";
+
+                setEditShiftType(s.isSplit ? 'split' : 'whole');
+            }
+
+            document.getElementById('modal-edit-shift').style.display = 'flex';
+        }
+
+        function saveShiftEdit() {
+            const emp = getEmp();
+            const idx = emp.shifts.findIndex(x => x.id === editingShiftId); if (idx === -1) return;
+            
+            const date = document.getElementById('es-date').value;
+            let start = document.getElementById('es-start').value;
+            let end = document.getElementById('es-end').value;
+            const start2 = document.getElementById('es-start2').value;
+            const end2 = document.getElementById('es-end2').value;
+            const tips = parseFloat(document.getElementById('es-tips').value) || 0;
+            const rate = parseFloat(document.getElementById('es-rate').value) || emp.rate;
+
+            let period = null;
+            let totalHours = 0;
+            let wage = 0;
+
+            if (emp.wageType === 'daily') {
+                period = document.getElementById('es-period').value;
+                if(period === 'Άλλο') {
+                    start = document.getElementById('es-start-d').value;
+                    end = document.getElementById('es-end-d').value;
+                    if(!start || !end) return alert(t('missing_fields'));
+                    totalHours = calcTimeDiff(start, end);
+                    totalHours = safeFloat(totalHours);
+                } else {
+                    start = ''; 
+                    end = '';
+                    totalHours = (emp.dailyHours || 8) * editMultiplier;
+                }
+                wage = rate * editMultiplier;
+
+            } else {
+                if (!date || !start || !end) return alert(t('missing_fields'));
+                if (isEditSplitShift && (!start2 || !end2)) return alert(t('missing_fields'));
+
+                let h1 = calcTimeDiff(start, end);
+                let h2 = isEditSplitShift ? calcTimeDiff(start2, end2) : 0;
+                totalHours = safeFloat(h1 + h2);
+                wage = safeFloat(totalHours * rate);
+            }
+
+            if (!date) return alert(t('missing_fields'));
+
+            let total = wage + tips;
+            let excluded = emp.shifts[idx].excluded || false;
+
+            emp.shifts[idx] = { 
+                ...emp.shifts[idx], 
+                date, start, end, 
+                start2: (emp.wageType === 'daily') ? null : (isEditSplitShift ? start2 : null),
+                end2: (emp.wageType === 'daily') ? null : (isEditSplitShift ? end2 : null),
+                isSplit: (emp.wageType === 'daily') ? false : isEditSplitShift,
+                hours: totalHours, tips, wage, total, rate, excluded,
+                period: (emp.wageType === 'daily') ? period : null
+            };
+            
+            saveDB();
+            if(document.getElementById('modal-current').style.display === 'flex') openCurrentCycleEdit();
+            closeModal('modal-edit-shift');
+            drawCalendar(); 
+        }
+
+        // --- CYCLE FORM ---
+        function openCycleForm(idx) {
+            editingCycleIndex = idx;
+            const title = document.getElementById('cycle-form-title');
+            const emp = getEmp();
+            if (idx === null) {
+                title.innerText = "➕ " + t('add');
+                document.getElementById('mc-range').value = "";
+                document.getElementById('mc-rate').value = emp.rate;
+                document.getElementById('mc-hours').value = "";
+                document.getElementById('mc-tips').value = "";
+                document.getElementById('mc-wage').value = "0.00";
+                document.getElementById('mc-total-display').innerText = "0.00€";
+            } else {
+                title.innerText = "✎ " + t('update');
+                const c = emp.pastCycles[idx];
+                document.getElementById('mc-range').value = c.range;
+                let wage = c.wage !== undefined ? c.wage : c.total; 
+                let storedRate = c.rate || (c.hours > 0 ? wage / c.hours : emp.rate);
+                document.getElementById('mc-rate').value = storedRate.toFixed(2);
+                document.getElementById('mc-hours').value = c.hours;
+                let tips = c.total - wage; if(tips<0) tips=0;
+                document.getElementById('mc-wage').value = wage.toFixed(2);
+                document.getElementById('mc-tips').value = tips.toFixed(2);
+                document.getElementById('mc-total-display').innerText = c.total.toFixed(2) + "€";
+            }
+            document.getElementById('modal-cycle-form').style.display = 'flex';
+        }
+        function calcCycleForm() {
+            const h = parseFloat(document.getElementById('mc-hours').value) || 0;
+            const t = parseFloat(document.getElementById('mc-tips').value) || 0;
+            const r = parseFloat(document.getElementById('mc-rate').value) || 0;
+            const wage = (h * r).toFixed(2); 
+            document.getElementById('mc-wage').value = wage;
+            document.getElementById('mc-total-display').innerText = (parseFloat(wage)+t).toFixed(2) + "€";
+        }
+        function saveCycleForm() {
+            const range = document.getElementById('mc-range').value;
+            const h = parseFloat(document.getElementById('mc-hours').value) || 0;
+            const t = parseFloat(document.getElementById('mc-tips').value) || 0;
+            const r = parseFloat(document.getElementById('mc-rate').value) || 0;
+            const w = parseFloat(document.getElementById('mc-wage').value) || 0;
+            if(!range) return alert(t('missing_fields'));
+            
+            const totalAmount = parseFloat((w + t).toFixed(2));
+            const emp = getEmp(); if(!emp.pastCycles) emp.pastCycles=[];
+            if(editingCycleIndex===null) emp.pastCycles.unshift({id:Date.now(),range,hours:h,wage:w,total:totalAmount,rate:r});
+            else { const c=emp.pastCycles[editingCycleIndex]; c.range=range; c.hours=h; c.wage=w; c.total=totalAmount; c.rate=r; }
+            saveDB(); closeModal('modal-cycle-form');
+        }
+        function deleteCycle(idx) { if(confirm(t('confirm_del'))) { getEmp().pastCycles.splice(idx, 1); saveDB(); } }
+
+        // --- PAYMENT LOGIC V5.1.0 ---
+        function openPaymentModal() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            document.getElementById('pay-cutoff-date').value = `${year}-${month}-${day}`;
+            updatePaymentPreview();
+            document.getElementById('modal-payment').style.display = 'flex';
+        }
+
+        function updatePaymentPreview() {
+            const cutoff = document.getElementById('pay-cutoff-date').value;
+            if(!cutoff) return;
+            const emp = getEmp();
+            let total = 0;
+            let count = 0;
+            
+            emp.shifts.forEach(s => {
+                // CHANGE: Use s.wage (wage only) instead of s.total (wage + tips)
+                if (s.id >= emp.cycleStart && !s.excluded && s.date <= cutoff) {
+                    total += s.wage; 
+                    count++;
+                }
+            });
+            
+            document.getElementById('pay-amount').innerText = total.toFixed(2) + '€';
+            document.getElementById('pay-info').innerText = count + ' βάρδιες προς πληρωμή';
+        }
+
+        function submitPayment() {
+            if (isProcessingTransaction) return;
+            isProcessingTransaction = true;
+            
+            const cutoff = document.getElementById('pay-cutoff-date').value;
+            if(!cutoff) { isProcessingTransaction = false; return alert(t('missing_fields')); }
+            
+            const emp = getEmp();
+            let h=0, w=0, totalAmount=0, paidShifts=[];
+            
+            // 1. Βρίσκουμε τις βάρδιες που θα πληρωθούν (archive)
+            const activeShifts = emp.shifts.filter(s => s.id >= emp.cycleStart);
+            
+            activeShifts.forEach(s => {
+                if (!s.excluded && s.date <= cutoff) {
+                    h += s.hours; w += s.wage; totalAmount += s.total;
+                    paidShifts.push(s);
+                }
+            });
+
+            if (paidShifts.length === 0) { isProcessingTransaction = false; return alert("Δεν βρέθηκαν βάρδιες μέχρι αυτή την ημερομηνία."); }
+
+            // CHANGE: Confirm uses 'w' (wage) instead of 'totalAmount' (wage + tips)
+            if (confirm("Επιβεβαίωση πληρωμής " + w.toFixed(2) + "€;")) {
+                // 2. Αρχειοθέτηση
+                paidShifts.sort((a,b)=>new Date(a.date)-new Date(b.date));
+                const range = `${formatDate(paidShifts[0].date)} - ${formatDate(paidShifts[paidShifts.length-1].date)}`;
+                if(!emp.pastCycles) emp.pastCycles=[];
+                emp.pastCycles.unshift({id:Date.now(),range,hours:h,wage:w,total:totalAmount,rate:emp.rate});
+
+                // 3. Η ΜΕΓΑΛΗ ΑΛΛΑΓΗ: Ορίζουμε νέα αρχή, αλλά κρατάμε τις μελλοντικές βάρδιες!
+                const newCycleStart = Date.now();
+                
+                // Πρέπει να βρούμε τις βάρδιες που ΔΕΝ πληρώθηκαν (είτε είναι μελλοντικές, είτε excluded)
+                // και να τους δώσουμε ΝΕΟ ID ώστε να είναι > newCycleStart
+                activeShifts.forEach(s => {
+                    const isFuture = s.date > cutoff;
+                    const isExcluded = s.excluded; // Αν ήταν excluded, μένει excluded και στον επόμενο κύκλο
+                    
+                    // Αν ΔΕΝ πληρώθηκε τώρα (δηλαδή είναι μελλοντική ή excluded), πρέπει να μεταφερθεί
+                    if (isFuture || isExcluded) {
+                        // Της δίνουμε νέο ID (τρέχουσα ώρα + τυχαίο για μοναδικότητα)
+                        // για να φαίνεται ότι ανήκει στον ΝΕΟ κύκλο
+                        s.id = newCycleStart + Math.floor(Math.random() * 10000) + 1;
+                    }
+                });
+
+               emp.cycleStart = newCycleStart;
+                saveDB();
+                closeModal('modal-payment');
+                updateUI();
+            }
+            isProcessingTransaction = false;
+        }
+
+        function resetCycle() {
+            // BACKWARD COMPATIBILITY OR FALLBACK (Not used via UI anymore)
+            openPaymentModal();
+        }
+
+        // ... [Rest of the helper functions unchanged] ...
+        function deleteCycle(idx) { if(confirm(t('confirm_del'))) { getEmp().pastCycles.splice(idx, 1); saveDB(); } }
+
+        // --- MENU/UTILS ---
+        function toggleMenu() { document.getElementById('sidebar').classList.toggle('open'); document.querySelector('.sidebar-overlay').classList.toggle('show'); renderSidebar(); }
+        function renderSidebar() {
+            const list = document.getElementById('emp-list'); list.innerHTML = '';
+            db.employers.forEach(e => {
+                const act = e.id === db.currentId ? 'active' : '';
+                list.innerHTML += `<div class="emp-item ${act}" onclick="switchEmployer(${e.id})">${e.name} ${act?'✔':''}</div>`;
+            });
+        }
+        function openAddEmpModal() { 
+            document.getElementById('new-emp-name').value = ''; 
+            document.getElementById('new-emp-rate').value = ''; 
+            document.getElementById('new-emp-type').value = 'hourly';
+            toggleNewEmpInputs();
+            document.getElementById('modal-add-emp').style.display = 'flex'; 
+            toggleMenu(); 
+        }
+        
+        function confirmAddEmployer() { 
+            const n = document.getElementById('new-emp-name').value;
+            const r = document.getElementById('new-emp-rate').value;
+            const typeEl = document.getElementById('new-emp-type');
+            const type = typeEl ? typeEl.value : 'hourly';
+            const dh = document.getElementById('new-emp-daily-hours').value;
+
+            if(!n) return alert(t('missing_fields'));
+            createEmployer(n, r || (type==='hourly'?"4.5":"50"), type, dh || 8);
+            document.getElementById('modal-add-emp').style.display = 'none';
+        }
+        
+        function switchEmployer(id) { db.currentId = id; saveDB(); toggleMenu(); }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function toggleCard(cid, h) { document.getElementById(cid).classList.toggle('hidden'); h.classList.toggle('collapsed'); }
+
+        function openInitStatsModal() {
+            const emp = getEmp(); if(!emp.initStats) emp.initStats={hours:0,tips:0,earnings:0,shifts:0};
+            document.getElementById('init-hours').value = emp.initStats.hours; document.getElementById('init-tips').value = emp.initStats.tips;
+            document.getElementById('init-earnings').value = emp.initStats.earnings; document.getElementById('init-shifts').value = emp.initStats.shifts;
+            document.getElementById('modal-legacy').style.display = 'flex';
+        }
+        function saveInitStats() {
+            const emp = getEmp();
+            emp.initStats.hours = parseFloat(document.getElementById('init-hours').value)||0; emp.initStats.tips = parseFloat(document.getElementById('init-tips').value)||0;
+            emp.initStats.earnings = parseFloat(document.getElementById('init-earnings').value)||0; emp.initStats.shifts = parseInt(document.getElementById('init-shifts').value)||0;
+            saveDB(); closeModal('modal-legacy');
+        }
+
+        function showCycleDetails(idx) {
+            const c = getEmp().pastCycles[idx];
+            const w = c.wage !== undefined ? c.wage : (c.total - (c.tips||0));
+            const tVal = (c.total - w); 
+            const symTotal = appLang === 'el' ? 'Σ' : 'Tot';
+            const r = c.rate ? `(${c.rate}€/h)` : '';
+            document.getElementById('cycle-details-content').innerHTML = `<div style="font-weight:bold;text-align:center;margin-bottom:15px;color:#555">${c.range}</div><div class="detail-row"><span>${t('hours')}</span><span>${c.hours.toFixed(1)}</span></div><div class="detail-row"><span>${t('wage_val')} <small>${r}</small></span><span>${w.toFixed(2)}€</span></div><div class="detail-row"><span>Tips / Bonus</span><span>${tVal.toFixed(2)}€</span></div><div class="detail-row"><span>${t('total')}</span><span>${c.total.toFixed(2)}€</span></div>`;
+            document.getElementById('modal-cycle-details').style.display='flex';
+        }
+
+        function openCurrentCycleEdit() {
+            const emp = getEmp();
+            const list = document.getElementById('current-shifts-list'); list.innerHTML = '';
+            let s = emp.shifts.filter(x => x.id >= emp.cycleStart).sort((a,b)=>new Date(b.date)-new Date(a.date));
+            if(s.length===0) list.innerHTML=`<div style="padding:10px;text-align:center;color:#999">${t('empty')}</div>`;
+            else s.forEach(x => {
+                let style = x.excluded ? 'text-decoration:line-through;color:#aaa' : '';
+                let btn = x.excluded ? '♻️' : '⛔';
+                list.innerHTML += `<div class="cc-item"><div style="${style}"><div class="cc-date">${formatDate(x.date)}</div><div class="cc-detail">${x.hours}h | ${x.total}€</div></div><div class="cc-del" onclick="toggleShiftExclusion(${x.id});closeModal('modal-current');openCurrentCycleEdit()">${btn}</div></div>`;
+            });
+            document.getElementById('modal-current').style.display = 'flex';
+        }
+        function toggleShiftExclusion(id) { const emp = getEmp(); const shift = emp.shifts.find(s => s.id === id); if(shift) { shift.excluded = !shift.excluded; saveDB(); } }
+
+        function saveShift() {
+            if (isProcessingTransaction) return;
+            isProcessingTransaction = true;
+
+            const emp = getEmp();
+            
+            // Βοηθητική συνάρτηση που ξεκλειδώνει αν γίνει λάθος
+            const showError = (msg) => { alert(msg); isProcessingTransaction = false; };
+
+            let date;
+            if (emp.wageType === 'daily') {
+                date = document.getElementById('s-date-d').value;
+            } else {
+                date = document.getElementById('s-date').value;
+            }
+            
+            let start = document.getElementById('s-start').value;
+            let end = document.getElementById('s-end').value;
+            let start2 = document.getElementById('s-start2').value;
+            let end2 = document.getElementById('s-end2').value;
+
+            if(db.settings && db.settings.autoRound) {
+                start = roundTime(start);
+                end = roundTime(end);
+                start2 = roundTime(start2);
+                end2 = roundTime(end2);
+            }
+
+            const tips = parseFloat(document.getElementById('s-tips').value)||0;
+            
+            let totalHours = 0;
+            let wage = 0;
+            let period = null;
+
+            if (emp.wageType === 'daily') {
+                if(!date) return alert(t('missing_fields'));
+                period = document.getElementById('s-period').value;
+
+                if (period === 'Άλλο') {
+                    const sd = document.getElementById('s-start-d').value;
+                    const ed = document.getElementById('s-end-d').value;
+                    if(!sd || !ed) return showError(t('missing_fields')); 
+                    start = sd;
+                    end = ed;
+                    totalHours = calcTimeDiff(start, end);
+                    totalHours = safeFloat(totalHours);
+                } else {
+                    totalHours = (emp.dailyHours || 8) * currentMultiplier;
+                }
+                wage = emp.rate * currentMultiplier;
+
+            } else {
+                if(!date || !start || !end) return showError(t('missing_fields'));
+                if(isSplitShift && (!start2 || !end2)) return showError(t('missing_fields'));
+                let h1 = calcTimeDiff(start, end);
+                let h2 = isSplitShift ? calcTimeDiff(start2, end2) : 0;
+                totalHours = safeFloat(h1 + h2);
+                wage = safeFloat(totalHours * emp.rate);
+            }
+
+            if(emp.plans) {
+                emp.plans = emp.plans.filter(p => p.date !== date);
+            }
+            if(emp.timeOff) {
+                emp.timeOff = emp.timeOff.filter(t => t.date !== date);
+            }
+            
+            emp.shifts.push({ 
+                id: Date.now(), 
+                date: date, 
+                start: (emp.wageType === 'daily' && period !== 'Άλλο') ? '' : start, 
+                end: (emp.wageType === 'daily' && period !== 'Άλλο') ? '' : end, 
+                start2: (emp.wageType === 'daily') ? null : (isSplitShift ? start2 : null),
+                end2: (emp.wageType === 'daily') ? null : (isEditSplitShift ? end2 : null),
+                isSplit: (emp.wageType === 'daily') ? false : isSplitShift,
+                period: (emp.wageType === 'daily') ? period : null,
+                hours: totalHours, 
+                tips: tips, 
+                wage: wage, 
+                total: wage + tips, 
+                excluded: false, 
+                rate: emp.rate 
+            });
+
+           saveDB(); 
+            drawCalendar();
+            alert(t('ok'));
+            nav('home');
+            
+            isProcessingTransaction = false;
+        }
+        function delShift(id) { if(confirm(t('confirm_del'))) { getEmp().shifts = getEmp().shifts.filter(s=>s.id!==id); saveDB(); } }
+        function updateEmpSettings() { getEmp().name=document.getElementById('set-name').value; getEmp().rate=parseFloat(document.getElementById('set-rate').value); saveDB(); }
+        function deleteCurrentEmployer() { if(db.employers.length<=1)return; if(confirm(t('confirm_del'))){db.employers=db.employers.filter(e=>e.id!==db.currentId); db.currentId=db.employers[0].id; saveDB(); nav('home');} }
+
+        function changeMonth(delta) {
+            currentCalDate.setMonth(currentCalDate.getMonth() + delta);
+            drawCalendar();
+        }
+
+        function drawCalendar() {
+            const year = currentCalDate.getFullYear();
+            const month = currentCalDate.getMonth();
+            const mNames = appLang === 'el' ? MONTHS_EL : MONTHS_EN;
+            const dNames = appLang === 'el' ? DAYS_SHORT_EL : DAYS_SHORT_EN;
+
+            document.getElementById('cal-month-year').innerText = mNames[month] + " " + year;
+
+            const header = document.getElementById('cal-days-header');
+            header.innerHTML = "";
+            dNames.forEach(d => {
+                header.innerHTML += `<div class="cal-day-name">${d}</div>`;
+            });
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const calBody = document.getElementById('cal-body');
+            calBody.innerHTML = "";
+
+            for(let i=0; i<firstDay; i++) {
+                calBody.innerHTML += `<div class="cal-cell empty"></div>`;
+            }
+
+            for(let d=1; d<=daysInMonth; d++) {
+                const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                
+                let dotsHtml = "";
+                let dayItems = [];
+
+                if(db.employers) {
+                    db.employers.forEach((emp, index) => {
+                        if(emp.shifts) {
+                            const shifts = emp.shifts.filter(s => s.date === dateStr);
+                            const color = COLORS[index % COLORS.length];
+                            shifts.forEach(s => {
+                                dotsHtml += `<div class="cal-dot" style="background:${color}"></div>`;
+                                dayItems.push({ empName: emp.name, type: 'shift', data: s, color: color });
+                            });
+                        }
+                        if(emp.plans) {
+                            const plans = emp.plans.filter(p => p.date === dateStr);
+                            const color = COLORS[index % COLORS.length];
+                            plans.forEach(p => {
+                                dotsHtml += `<div class="cal-dot planned" style="border-color:${color}"></div>`;
+                                dayItems.push({ empName: emp.name, type: 'plan', data: p, color: color });
+                            });
+                        }
+                        if(emp.timeOff) {
+                            const repos = emp.timeOff.filter(t => t.date === dateStr);
+                            repos.forEach(r => {
+                                dotsHtml += `<div class="cal-dot repo"></div>`;
+                                dayItems.push({ empName: emp.name, type: 'repo', data: r, color: '#1976d2' });
+                            });
+                        }
+                    });
+                }
+
+                const todayClass = (new Date().toDateString() === new Date(year, month, d).toDateString()) ? 'today' : '';
+                const cell = document.createElement('div');
+                cell.className = `cal-cell ${todayClass}`;
+                cell.innerHTML = `<div class="cal-date-num">${d}</div><div class="cal-dots">${dotsHtml}</div>`;
+                cell.onclick = () => { openCalDayModal(dateStr, dayItems); };
+                calBody.appendChild(cell);
+            }
+
+            const legend = document.getElementById('cal-legend');
+            legend.innerHTML = "";
+            if(db.employers) {
+                db.employers.forEach((emp, index) => {
+                    const color = COLORS[index % COLORS.length];
+                    legend.innerHTML += `<div class="legend-item"><div class="legend-dot" style="background:${color}"></div><span>${emp.name}</span></div>`;
+                });
+            }
+        }
+
+        function openCalDayModal(dateStr, dayItems) {
+            document.getElementById('cal-day-title').innerText = formatDate(dateStr);
+            const list = document.getElementById('cal-day-list');
+            list.innerHTML = "";
+            
+            dayItems.forEach(item => {
+                const d = item.data;
+                let isPlan = (item.type === 'plan');
+                let isRepo = (item.type === 'repo');
+                let timeStr = "";
+                let details = "";
+                let dotStyle = "";
+
+                if (isRepo) {
+                    timeStr = "OFF / REPO";
+                    details = "🏖️";
+                    dotStyle = `background:${item.color}`;
+                } else if (isPlan) {
+                    timeStr = `${d.start}-${d.end || '?'}`;
+                    details = `<span style="background:#eee;padding:2px 5px;border-radius:4px;font-size:0.75rem">PLAN</span>`;
+                    dotStyle = `border:2px solid ${item.color};background:transparent`;
+                } else {
+                    if (d.period) {
+                         timeStr = d.period;
+                         if(d.period === 'Άλλο' && d.start && d.end) {
+                             timeStr += ` (${d.start}-${d.end})`;
+                         }
+                    } else {
+                         timeStr = `${d.start}-${d.end || '?'}`;
+                         if(d.isSplit) timeStr += ` & ${d.start2}-${d.end2}`;
+                    }
+                    details = `${d.hours}h | ${d.total.toFixed(2)}€`;
+                    dotStyle = `background:${item.color}`;
+                }
+
+                list.innerHTML += `
+                    <div style="padding:10px; border-bottom:1px solid #eee; display:flex; gap:10px; align-items:center;">
+                        <div style="width:10px; height:30px; ${dotStyle}; border-radius:4px;"></div>
+                        <div style="flex:1;">
+                            <div style="font-weight:bold;">${item.empName}</div>
+                            <div style="font-size:0.9rem; color:#666;">${timeStr}</div>
+                            <div style="font-size:0.85rem; font-weight:bold; color:#1565c0;">${details}</div>
+                        </div>
+                        ${(isPlan || isRepo) ? `<button class="btn-del-tip" style="width:25px;height:25px;margin:0" onclick="${isPlan ? 'deletePlan' : 'deleteRepo'}(${d.id})">×</button>` : ''}
+                    </div>
+                `;
+            });
+            
+            document.getElementById('cal-add-btn').onclick = () => { closeModal('modal-cal-day'); openAddPlanModal(dateStr); };
+            document.getElementById('cal-add-repo').onclick = () => { saveRepo(dateStr); }
+            document.getElementById('modal-cal-day').style.display = 'flex';
+        }
+
+        function openAddPlanModal(dateStr) {
+            document.getElementById('p-date').value = dateStr;
+            document.getElementById('p-start').value = '';
+            document.getElementById('p-end').value = '';
+            document.getElementById('modal-add-plan').style.display = 'flex';
+        }
+
+        function savePlan() {
+            const date = document.getElementById('p-date').value;
+            const start = document.getElementById('p-start').value;
+            const end = document.getElementById('p-end').value;
+
+            if(!date || !start) return alert(t('missing_fields'));
+
+            const emp = getEmp();
+            if(!emp.plans) emp.plans = [];
+            if(emp.timeOff) emp.timeOff = emp.timeOff.filter(t => t.date !== date);
+
+            emp.plans.push({ id: Date.now(), date: date, start: start, end: end });
+            saveDB();
+            rescheduleAllNotifications();
+            closeModal('modal-add-plan');
+            drawCalendar();
+        }
+
+        function saveRepo(dateStr) {
+            const emp = getEmp();
+            if(!emp.timeOff) emp.timeOff = [];
+            if(emp.plans) emp.plans = emp.plans.filter(p => p.date !== dateStr);
+            emp.timeOff.push({ id: Date.now(), date: dateStr });
+            saveDB();
+            rescheduleAllNotifications();
+            closeModal('modal-cal-day');
+            drawCalendar();
+        }
+
+        function deletePlan(id) {
+            if(confirm(t('confirm_del'))) {
+                const emp = getEmp();
+                if(emp.plans) { emp.plans = emp.plans.filter(p => p.id !== id); saveDB(); rescheduleAllNotifications(); closeModal('modal-cal-day'); drawCalendar(); }
+            }
+        }
+
+        function deleteRepo(id) {
+            if(confirm(t('confirm_del'))) {
+                const emp = getEmp();
+                if(emp.timeOff) { emp.timeOff = emp.timeOff.filter(t => t.id !== id); saveDB(); rescheduleAllNotifications(); closeModal('modal-cal-day'); drawCalendar(); }
+            }
+        }
+
+        function updateUI() {
+            const emp = getEmp(); if(!emp) return;
+            if(!emp.cycleStart) emp.cycleStart=0; 
+            if(!emp.pastCycles) emp.pastCycles=[];
+            if(!emp.initStats) emp.initStats={hours:0,tips:0,earnings:0,shifts:0};
+            if(!emp.shifts) emp.shifts = [];
+
+            document.getElementById('current-emp-name').innerText = emp.name;
+            document.getElementById('set-name').value = emp.name;
+            document.getElementById('set-rate').value = emp.rate;
+            
+            document.getElementById('set-wage-type').value = emp.wageType || 'hourly';
+            document.getElementById('lbl-set-rate').innerText = (emp.wageType === 'daily') ? "Ημερομίσθιο (€)" : "Ωρομίσθιο (€)";
+
+            if(emp.wageType === 'daily') {
+                document.getElementById('hourly-ui').style.display = 'none';
+                document.getElementById('daily-ui').style.display = 'block';
+            } else {
+                document.getElementById('hourly-ui').style.display = 'block';
+                document.getElementById('daily-ui').style.display = 'none';
+            }
+
+            renderQR();
+
+            let cyH=0, cyW=0, cyE=0;
+            let totH=emp.initStats.hours, totT=emp.initStats.tips, totE=emp.initStats.earnings, totS=emp.initStats.shifts;
+
+            emp.shifts.forEach(s => {
+                totH+=s.hours; totT+=s.tips; totE+=s.total; totS++;
+                if(s.id >= emp.cycleStart && !s.excluded) { cyH+=s.hours; cyW+=s.wage; cyE+=s.total; }
+            });
+
+            document.getElementById('cy-wage').innerText = cyW.toFixed(2)+'€';
+            document.getElementById('cy-hours').innerText = cyH.toFixed(1);
+            document.getElementById('cy-earnings').innerText = cyE.toFixed(2)+'€';
+
+            document.getElementById('st-hours').innerText = totH.toFixed(1);
+            document.getElementById('st-tips').innerText = totT.toFixed(2)+'€';
+            document.getElementById('st-earnings').innerText = totE.toFixed(2)+'€';
+            document.getElementById('st-shifts').innerText = totS;
+
+            const div = (a,b)=>b>0?a/b:0;
+            document.getElementById('mo-tips-hr').innerText = div(totT, totH).toFixed(2)+'€';
+            document.getElementById('mo-tips-sh').innerText = div(totT, totS).toFixed(2)+'€';
+            document.getElementById('mo-earn-sh').innerText = div(totE, totS).toFixed(2)+'€';
+            document.getElementById('mo-hrs-sh').innerText = div(totH, totS).toFixed(1);
+            document.getElementById('earn-per-hr').innerText = div(totE, totH).toFixed(2)+'€';
+
+            const clist = document.getElementById('cycles-list'); clist.innerHTML='';
+            if(emp.pastCycles.length>0) {
+                emp.pastCycles.forEach((c, i) => {
+                    const w = c.wage !== undefined ? c.wage : (c.total - (c.tips||0));
+                    const tVal = (c.total - w); 
+                    const symTotal = appLang === 'el' ? 'Σ' : 'Tot';
+                    clist.innerHTML += `
+                    <div class="cycle-history-item" onclick="showCycleDetails(${i})"> 
+                        <div class="cycle-info">
+                            <div class="cycle-range">${c.range}</div>
+                            <div class="cycle-stats">${c.hours.toFixed(1)}h | h ${w.toFixed(2)}€ | T ${tVal.toFixed(2)}€ | ${symTotal} <b>${c.total.toFixed(2)}€</b></div>
+                        </div>
+                        <div class="cycle-actions">
+                            <button class="action-btn" onclick="event.stopPropagation();openCycleForm(${i})">✎</button>
+                            <button class="action-btn" style="color:#c62828" onclick="event.stopPropagation();deleteCycle(${i})">🗑</button>
+                        </div>
+                    </div>`;
+                });
+            } else clist.innerHTML = `<div style="text-align:center;padding:10px;color:#999">${t('empty')}</div>`;
+
+            renderHistoryTable(emp.shifts);
+            drawCalendar(); 
+        }
+
+        let renderLimit = 12;
+        function renderHistoryTable(shifts) {
+            const container = document.getElementById('history-container'); container.innerHTML = '';
+            let s = [...shifts].sort((a,b) => new Date(b.date) - new Date(a.date));
+            if(s.length===0) return container.innerHTML=`<p style="text-align:center;color:#999">${t('empty')}</p>`;
+
+            let groups = {};
+            const mNames = appLang === 'el' ? MONTHS_EL : MONTHS_EN;
+            s.forEach(x => { 
+                const d = new Date(x.date);
+                const k = mNames[d.getMonth()] + " " + d.getFullYear(); 
+                if(!groups[k])groups[k]=[]; groups[k].push(x); 
+            });
+            const keys = Object.keys(groups);
+
+            keys.forEach((k, index) => {
+                let mH=0, mT=0, mTot=0, mS=groups[k].length;
+                groups[k].forEach(x => { mH+=x.hours; mT+=x.tips; mTot+=x.total; });
+                
+                let isFirst = (index === 0);
+                let hiddenClass = isFirst ? '' : 'hidden';
+                let collapsedClass = isFirst ? '' : 'collapsed';
+                
+                const head = document.createElement('div'); head.className = `month-header ${collapsedClass}`;
+                head.innerHTML = `<div class="month-top-row"><span>${k}</span><span class="toggle-arrow">▼</span></div><div class="month-stats-line"><span><b>${mS}</b></span><span><b>${mH.toFixed(1)}</b>h</span><span>Tip:<b>${mT.toFixed(0)}</b></span><span><b>${mTot.toFixed(0)}</b>€</span></div>`;
+                head.onclick = function() {
+                    this.classList.toggle('collapsed');
+                    let next = this.nextElementSibling;
+                    let tbody = next.querySelector('tbody');
+                    if(tbody.innerHTML === "") { renderRows(tbody, groups[k]); } 
+                    next.classList.toggle('hidden');
+                };
+                container.appendChild(head);
+                const table = document.createElement('table'); table.className=`excel-table month-rows ${hiddenClass}`; table.innerHTML = `<thead><tr><th>${t('date')}</th><th>${t('hours')}</th><th>TIP</th><th>€</th><th></th></tr></thead><tbody></tbody>`;
+                if(isFirst) renderRows(table.querySelector('tbody'), groups[k]);
+                container.appendChild(table);
+            });
+        }
+
+        function renderRows(tbody, shiftsData) {
+            const dNames = appLang === 'el' ? DAYS_EL : DAYS_EN;
+            shiftsData.forEach(sh => {
+                const w = sh.wage !== undefined ? sh.wage : (sh.total - sh.tips);
+                let hoursDisplay = `<b>${sh.hours.toFixed(1)}</b><br><span style="font-size:0.7rem">${sh.start}-${sh.end}</span>`;
+                if(sh.isSplit) { hoursDisplay += `<br><span style="font-size:0.7rem">${sh.start2}-${sh.end2}</span>`; }
+                if(sh.period) { hoursDisplay = `<b>${sh.period}</b>`; }
+                const tVal = sh.tips > 0 ? sh.tips + '€' : '-';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><div style="font-weight:bold;color:var(--text)">${dNames[new Date(sh.date).getDay()]}</div><div style="font-size:0.75rem;color:var(--text-muted)">${formatDate(sh.date)}</div></td>
+                        <td>${hoursDisplay}</td>
+                        <td>${tVal}</td>
+                        <td><div class="row-money">${sh.total.toFixed(2)}€</div><div class="row-sub">h ${w.toFixed(2)}€</div></td>
+                        <td style="display:flex;flex-direction:column;gap:5px"><span class="row-del" style="color:var(--primary)" onclick="openShiftEdit(${sh.id})">✎</span><span class="row-del" onclick="delShift(${sh.id})">×</span></td>
+                    </tr>`;
+            });
+        }
+
+        function nav(id) {
+            document.querySelectorAll('.section').forEach(e=>e.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+            let navId = 'n-' + id;
+            if(id === 'tipcalc' || id === 'settings') { navId = 'n-menu'; }
+            if(document.getElementById(navId)) { document.getElementById(navId).classList.add('active'); }
+            if(id==='qr') renderQR();
+            if(id==='calendar') drawCalendar();
+        }
+        function backup() {
+            const str = JSON.stringify(db); const uri = "data:application/json;base64," + btoa(unescape(encodeURIComponent(str)));
+            if(window.plugins && window.plugins.socialsharing) window.plugins.socialsharing.share(null, "WorkWallet_Backup.json", uri, null);
+            else { const a = document.createElement('a'); a.href=uri; a.download='WorkWallet_Backup.json'; a.click(); }
+        }
+        function restore(input) {
+            const r = new FileReader(); r.onload = e => { try { db = JSON.parse(e.target.result); saveDB(); alert("Επιτυχία!"); } catch(err) { alert("Λάθος αρχείο"); } };
+            r.readAsText(input.files[0]);
+        }
+        function wipe() { if(confirm(t('confirm_del'))) { localStorage.clear(); location.reload(); } }
+        
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker Registered', reg))
+                    .catch(err => console.log('Service Worker Error', err));
+            });
+        }
+    </script>
+</body>
+</html>
